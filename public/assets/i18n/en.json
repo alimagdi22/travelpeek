@@ -479,7 +479,7 @@
     "BIRTHDAY_ERROR": "Birthday is required.",
     "PASSPORT_NUMBER": "Passport Number",
     "PASSPORT_NUMBER_ERROR": "Valid passport number is required.",
-    "PASSPORT_EXPIRY": "Passport Expiry Calendar",
+    "PASSPORT_EXPIRY": "Passport Expiry",
     "PASSPORT_EXPIRY_ERROR": "Passport expiry date is required.",
     "ISSUE_COUNTRY": "Issue Country",
     "ISSUE_COUNTRY_ERROR": "Please select a valid issuing country.",

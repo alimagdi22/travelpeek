@@ -10,7 +10,6 @@
   border: 1px solid rgba(0, 74, 198, 0.05);
   font-family: vars.$font-family-base;
   color: #0b1c30;
-  border-radius: 16px;
 }
 
 .selected-flight-header {
@@ -26,15 +25,24 @@
     font-weight: 700;
     font-size: 18px;
     line-height: 28px;
+    letter-spacing: 0;
+    vertical-align: middle;
     color: black;
   }
+}
 
-  .passenger-badge {
-    background-color: #e0ecff;
-    color: #004ac6;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
+.option-block {
+  &:first-child {
+    padding-top: 0 !important;
+  }
+}
+
+.option-header {
+  .option-title {
+    font-family: vars.$font-family-display;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0b1c30;
   }
 
   .airline-pill {
@@ -44,8 +52,8 @@
     border-radius: 20px;
 
     .airline-icon {
-      width: 15px;
-      height: 12px;
+      width: 25px;
+      height: 22px;
     }
 
     .airline-text {
@@ -56,14 +64,6 @@
     }
   }
 }
-
-.policy-badges-container {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  margin-top: 3%;
-}
-
 
 .flight-legs-container {
   .flight-leg {
@@ -102,25 +102,22 @@
     }
 
     .leg-details {
-      margin-left: 13px; /* (28px width / 2) - 1px border offset */
+      margin-left: 13px;
       padding-left: 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-
-      // Dotted line connects outbound details to return flight
       border-left: 2px dotted #c5d2e8;
       padding-bottom: 24px;
       margin-top: 4px;
       margin-bottom: 4px;
     }
 
-    // Last leg (e.g. Return, or Outbound if one-way) shouldn't have a dotted line at the bottom
     &:last-child {
       .leg-details {
         padding-bottom: 0;
         margin-bottom: 0;
-        padding-left: 22px; /* compensate for border-left removal */
+        padding-left: 22px;
       }
     }
   }
@@ -137,12 +134,16 @@
     font-weight: 400;
     font-size: 14px;
     line-height: 20px;
+    letter-spacing: 0;
+    vertical-align: middle;
     color: #5c6479;
 
     &.main-route {
       font-weight: 400;
       font-size: 14px;
       line-height: 20px;
+      letter-spacing: 0;
+      vertical-align: middle;
       color: #0b1c30;
     }
   }
@@ -154,6 +155,8 @@
       font-weight: 400;
       font-size: 14px;
       line-height: 20px;
+      letter-spacing: 0;
+      vertical-align: middle;
       color: #0b1c30;
       margin-block-start: 2px;
     }
@@ -182,49 +185,59 @@
   }
 }
 
-.stops-trigger {
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    .select-stops-label {
-      color: #0039a6 !important;
-      text-decoration: underline;
-    }
-  }
-}
-
-.cancel-policy {
-  cursor: pointer;
-  text-decoration: underline;
-  color: #004ac6 !important;
-  font-weight: 600 !important;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    color: #0039a6 !important;
-    opacity: 0.85;
-  }
-}
-
 .option-footer {
   border-top: 1px dashed rgba(11, 28, 48, 0.08);
+
+  .price-section,
+  .select-action {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .select-action {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
 
   .price-section {
     .price-label {
       margin-bottom: 2px;
       font-weight: 700;
+      font-style: Semi Bold;
       font-size: 14px;
+      leading-trim: NONE;
       line-height: 20px;
+      letter-spacing: 0px;
+      vertical-align: middle;
     }
 
     .price-value {
       font-family: vars.$font-family-display;
       color: #004ac6;
       font-weight: 700;
+      font-style: Semi Bold;
       font-size: 20px;
+      leading-trim: NONE;
       line-height: 28px;
+      letter-spacing: 0px;
+      vertical-align: middle;
     }
+  }
+
+  .policy-badges-container {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-top: 3%;
+  }
+
+  .refundability,
+  .cancel-policy {
+    margin-bottom: 0 !important;
+    color: #5c6479;
+    font-size: 12px;
+    font-weight: 500;
   }
 
   .btn-select-flight {
@@ -255,9 +268,37 @@
     align-items: stretch !important;
     gap: 16px;
 
+    .price-section,
+    .select-action {
+      flex: none;
+      width: 100%;
+    }
+
     .price-section {
       align-items: center;
       text-align: center;
+    }
+
+    .policy-badges-container {
+      width: 100%;
+      justify-content: space-between !important;
+      background-color: rgba(11, 28, 48, 0.03);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed rgba(11, 28, 48, 0.06);
+      margin-top: 4px;
+      margin-bottom: 4px;
+
+      .refundability {
+        margin-top: 0 !important;
+      }
+      .cancel-policy {
+        margin-top: 0 !important;
+      }
+    }
+
+    .select-action.is-empty {
+      display: none;
     }
 
     .btn-select-flight {
@@ -272,35 +313,74 @@
 @media (max-width: 768px) {
   .detail-row {
     &.d-flex.gap-3 {
-      flex-direction: row ;
+      flex-direction: row;
       gap: 8px !important;
     }
   }
-  .mobile-details{
+
+  .mobile-details {
     flex-direction: column !important;
-  }
-
-  .policy-badges-container {
-    width: 100%;
-    justify-content: space-between !important;
-    background-color: rgba(11, 28, 48, 0.03);
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px dashed rgba(11, 28, 48, 0.06);
-    margin-top: 4px;
-    margin-bottom: 4px;
-
-    .refundability {
-      margin-top: 0 !important;
-    }
-    .cancel-policy {
-      margin-top: 0 !important;
-    }
   }
 }
 
 @media (max-width: 576px) {
   .selected-flight-card {
-    padding: 16px !important;
+    padding: 16px 10px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .option-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px;
+  }
+
+  .airline-pill {
+    max-width: 70%;
+    padding: 2px 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-shrink: 1 !important;
+    min-width: 0;
+
+    .airline-icon {
+      flex-shrink: 0;
+    }
+
+    .airline-text {
+      font-size: 8px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+  }
+}
+
+.stops-trigger {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    .select-stops-label {
+      color: #0039a6 !important;
+      text-decoration: underline;
+    }
+  }
+}
+
+.cancel-policy {
+  cursor: pointer;
+  text-decoration: underline;
+  color: #004ac6 !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    color: #0039a6 !important;
+    opacity: 0.85;
   }
 }

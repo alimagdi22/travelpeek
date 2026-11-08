@@ -13,6 +13,7 @@ export class FlightStopsModalComponent implements OnChanges, OnDestroy {
   @Input() isOpen: boolean = false;
   @Input() leg: any = null;
   @Input() selectedStopsIndex: number = 0;
+  @Input() showSelectButton = true;
   @Output() closeModal = new EventEmitter<void>();
   @Output() flightSelected = new EventEmitter<any>();
 
@@ -21,6 +22,10 @@ export class FlightStopsModalComponent implements OnChanges, OnDestroy {
   private flightCheckoutService = inject(FlightCheckoutService);
   private sharedService = inject(SharedService);
   private translate = inject(TranslateService);
+
+  get lang(): 'en' | 'ar' {
+    return this.translate.currentLang === 'ar' ? 'ar' : 'en';
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen']) {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { IAirItinerary, IFlight } from 'rp-travel-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { formatFlightDateTime, localizeBaggageWeight, localizeCabinClass } from '../../utils/flight-display.util';
@@ -17,6 +17,10 @@ export class SelectedFlightComponent {
   @Output() selectClicked = new EventEmitter<IAirItinerary>();
   @Output() policyTriggered = new EventEmitter<IAirItinerary>();
   @Output() stopsTriggered = new EventEmitter<{ itinerary: IAirItinerary; index: number }>();
+
+  openStops(itinerary: IAirItinerary, index: number) {
+    this.stopsTriggered.emit({ itinerary, index });
+  }
 
   onSelectFlight() {
     if (this.itinerary) {
@@ -112,12 +116,5 @@ export class SelectedFlightComponent {
 
   getCurrencyCode(itinerary: IAirItinerary): string {
     return itinerary?.itinTotalFare?.currencyCode ?? '';
-  }
-
-  screenWidth = window.innerWidth;
-
-  @HostListener('window:resize', ['$event'])
-  onResize(event: Event) {
-    this.screenWidth = window.innerWidth;
   }
 }

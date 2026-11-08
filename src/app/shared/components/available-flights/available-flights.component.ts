@@ -13,7 +13,7 @@ import { formatFlightDateTime, localizeBaggageWeight, localizeCabinClass } from 
 })
 export class AvailableFlightsComponent {
   @Input() itineraries: IAirItinerary[] = [];
-  @Output() stopsTriggered = new EventEmitter<{ itinerary: IAirItinerary; index: number }>();
+  @Output() stopsTriggered = new EventEmitter<{ itinerary: IAirItinerary; index: number; isButtonShowed?: boolean }>();
   @Output() policyTriggered = new EventEmitter<IAirItinerary>();
   flightResultService = inject(FlightResultService);
   flightCheckoutService = inject(FlightCheckoutService);
@@ -102,6 +102,10 @@ export class AvailableFlightsComponent {
 
   getCurrencyCode(itinerary: IAirItinerary): string {
     return itinerary?.itinTotalFare?.currencyCode ?? '';
+  }
+
+  openStops(itinerary: IAirItinerary, index: number) {
+    this.stopsTriggered.emit({ itinerary, index });
   }
 
   selectFlight(itinerary: IAirItinerary) {

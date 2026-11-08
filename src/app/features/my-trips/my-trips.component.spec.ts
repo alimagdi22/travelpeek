@@ -640,6 +640,7 @@ describe('MyTripsComponent search results (mocked API)', () => {
 
     const errorMsg = [...component.messages].reverse().find((m) => m.sender === 'system');
     expect(errorMsg?.text).toContain('Something went wrong. Please try again later.');
+    expect(errorMsg?.showEnterNamesManually).toBeTrue();
     expect(component.messages.some((m) => m.isPayment)).toBeFalse();
   }));
 });

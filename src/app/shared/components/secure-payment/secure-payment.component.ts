@@ -180,7 +180,7 @@ export class SecurePaymentComponent implements OnInit, OnChanges, OnDestroy {
     const type = hasRecommended ? 'premium' : 'notPremium';
     const searchIdFull = (this.flightCheckoutService.selectedFlight as any)?.searchCriteria?.searchId || '';
     const pcc = searchIdFull.split('_')[1] || this.itinerary?.pcc || '';
-    const brandId = 0;
+    const brandId = -1;
     const gatewayType = this.getGatewayType(this.selectedGateway);
 
     this.flightResultService.loading = true;

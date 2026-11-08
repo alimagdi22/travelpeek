@@ -115,7 +115,7 @@
                 <div
                   class="detail-row d-flex flex-wrap align-items-center gap-3 mt-1"
                 >
-                  <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="stopsTriggered.emit({ itinerary: itinerary, index: 0 })">
+                  <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="openStops(itinerary, 0)">
                     <img
                       src="/assets/icons/mytrips/direct.svg"
                       class="detail-icon"
@@ -221,7 +221,7 @@
                 <div
                   class="detail-row d-flex flex-wrap align-items-center gap-3 mt-1"
                 >
-                  <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="stopsTriggered.emit({ itinerary: itinerary, index: 1 })">
+                  <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="openStops(itinerary, 1)">
                     <img
                       src="/assets/icons/mytrips/direct.svg"
                       class="detail-icon"

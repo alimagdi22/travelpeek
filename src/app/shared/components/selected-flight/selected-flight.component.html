@@ -1,304 +1,178 @@
 <div class="selected-flight-card p-4 shadow-sm" *ngIf="itinerary">
   <!-- ── Header ── -->
-  <div class="selected-flight-header d-flex align-items-center gap-2 mb-2 justify-content-between">
-    @if(screenWidth > 768){
-      <div class="d-flex align-items-center gap-2">
-        <img
-          src="/assets/icons/mytrips/available-flights.svg"
-          alt="Selected Flight"
-          class="header-icon"
-        />
-        @if(showSelectButton){
-          <h2 class="header-title mb-0">{{ 'FLIGHTS.RECOMMENDED' | translate }}</h2>
-        }@else {
-          <h2 class="header-title mb-0">{{ 'FLIGHTS.SELECTED' | translate }}</h2>
-        }
-        <span class="passenger-badge ms-2 px-2.5 py-1 rounded-pill" *ngIf="passengerCountLabel">
-          {{ passengerCountLabel }}
-        </span>
-      </div>
-
-      <div
-        class="airline-pill d-flex align-items-center gap-1 px-3 py-1 rounded-pill"
-      >
-        <img
-          [src]="getAirlineLogo(itinerary)"
-          alt="Airline Logo"
-          class="airline-icon"
-        />
-        <span class="airline-text text-uppercase">{{
-          getAirlineName(itinerary)
-        }}</span>
-      </div>
-    }@else{
-      <div class="d-flex flex-column align-items-center gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <img
-          src="/assets/icons/mytrips/available-flights.svg"
-          alt="Selected Flight"
-          class="header-icon"
-        />
-        <h2 class="header-title mb-0">{{ 'FLIGHTS.SELECTED' | translate }}</h2>
-      </div>
-      <div class="d-flex gap-2">
-        <span class="passenger-badge ms-2 px-2.5 py-1 rounded-pill" *ngIf="passengerCountLabel">
-          {{ passengerCountLabel }}
-        </span>
-        <div
-          class="airline-pill d-flex align-items-center gap-1 px-3 py-1 rounded-pill"
-        >
-          <img
-            [src]="getAirlineLogo(itinerary)"
-            alt="Airline Logo"
-            class="airline-icon"
-          />
-          <span class="airline-text text-uppercase">{{
-            getAirlineName(itinerary)
-          }}</span>
-        </div>
-      </div>
-    </div>
-    }
-
-  </div>
-
-  <!-- Flight Legs Container -->
-  <div class="flight-legs-container position-relative ps-2 mt-3">
-    <!-- Outbound Flight -->
-    @if (getOutboundFlight(itinerary); as outbound) {
-      <div class="flight-leg d-flex flex-column position-relative mb-4">
-        <!-- Leg Header -->
-        <div class="leg-header d-flex align-items-center gap-2 mb-2">
-          <div
-            class="timeline-node outbound d-flex align-items-center justify-content-center"
-          >
-            <img
-              src="/assets/icons/mytrips/outbound.svg"
-              alt="Outbound"
-              class="leg-icon"
-            />
-            <!-- Dotted connection line -->
-            <div
-              class="timeline-line"
-              [class.has-return]="getReturnFlight(itinerary) !== null"
-            ></div>
-          </div>
-          <span class="leg-title">{{ 'FLIGHTS.OUTBOUND' | translate }}</span>
-        </div>
-
-        <!-- Leg Details -->
-        <div class="leg-details ps-4 ms-2 d-flex flex-column gap-2">
-          <!-- From / To -->
-          <div class="detail-row d-flex gap-2">
-            <img
-              src="/assets/icons/mytrips/from.svg"
-              class="detail-icon"
-              alt="from/to"
-            />
-            <span class="detail-text main-route">
-              {{ 'FLIGHTS.FROM_TO' | translate:{ from: getDeptCity(outbound), fromCode: getDeptCode(outbound), to: getArrCity(outbound), toCode: getArrCode(outbound) } }}
-            </span>
-          </div>
-
-          <!-- Departure / Arrival Times -->
-          <div class="detail-row d-flex flex-column gap-2 mobile-details">
-            <div class="time-item d-flex gap-2">
-              <img
-                src="/assets/icons/mytrips/departure-time.svg"
-                class="detail-icon"
-                alt="departure"
-              />
-              <span class="detail-text text-muted">
-                {{ 'FLIGHTS.DEPARTURE' | translate }}
-                <strong class="time-value text-dark">{{
-                  formatFlightDate(getDeptDate(outbound))
-                }}</strong>
-              </span>
-            </div>
-            @if (getArrDate(outbound)) {
-              <div class="time-item d-flex gap-2">
-                <img
-                  src="/assets/icons/mytrips/arrival-time.svg"
-                  class="detail-icon"
-                  alt="arrival"
-                />
-                <span class="detail-text text-muted">
-                  {{ 'FLIGHTS.ARRIVAL' | translate }}
-                  <strong class="time-value text-dark">{{
-                    formatFlightDate(getArrDate(outbound))
-                  }}</strong>
-                </span>
-              </div>
-            }
-          </div>
-
-          <!-- Stops, Class, Weight -->
-          <div
-            class="detail-row d-flex flex-wrap align-items-center gap-3 mt-1"
-          >
-            <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="stopsTriggered.emit({ itinerary: itinerary, index: 0 })">
-              <img
-                src="/assets/icons/mytrips/direct.svg"
-                class="detail-icon"
-                alt="stops"
-              />
-              <span class="meta-text text-primary font-medium select-stops-label">{{
-                getStopsLabel(outbound)
-              }}</span>
-            </div>
-
-            @if (getCabinClassLabel(outbound, itinerary); as cabinClass) {
-              <div class="meta-item d-flex align-items-center gap-1">
-                <img
-                  src="/assets/icons/mytrips/class.svg"
-                  class="detail-icon"
-                  alt="class"
-                />
-                <span class="meta-text">{{ cabinClass }}</span>
-              </div>
-            }
-
-            @if (getWeight(outbound, itinerary); as weight) {
-              <div class="meta-item d-flex align-items-center gap-1">
-                <img
-                  src="/assets/icons/mytrips/weight.svg"
-                  class="detail-icon"
-                  alt="weight"
-                />
-                <span class="meta-text">{{ 'FLIGHTS.WEIGHT' | translate:{ weight: weight } }}</span>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- Return Flight -->
-    @if (getReturnFlight(itinerary); as returnF) {
-      <div class="flight-leg d-flex flex-column position-relative">
-        <!-- Leg Header -->
-        <div class="leg-header d-flex align-items-center gap-2 mb-2">
-          <div
-            class="timeline-node inbound d-flex align-items-center justify-content-center"
-          >
-            <img
-              src="/assets/icons/mytrips/inbound.svg"
-              alt="Inbound"
-              class="leg-icon"
-            />
-          </div>
-          <span class="leg-title">{{ 'FLIGHTS.RETURN' | translate }}</span>
-        </div>
-
-        <!-- Leg Details -->
-        <div class="leg-details ps-4 ms-2 d-flex flex-column gap-2">
-          <!-- From / To -->
-          <div class="detail-row d-flex align-items-center gap-2">
-            <img
-              src="/assets/icons/mytrips/from.svg"
-              class="detail-icon"
-              alt="from/to"
-            />
-            <span class="detail-text main-route">
-              {{ 'FLIGHTS.FROM_TO' | translate:{ from: getDeptCity(returnF), fromCode: getDeptCode(returnF), to: getArrCity(returnF), toCode: getArrCode(returnF) } }}
-            </span>
-          </div>
-
-          <!-- Departure / Arrival Times -->
-          <div
-            class="detail-row d-flex flex-column flex-wrap align-items-center gap-2"
-          >
-            <div class="time-item gap-2">
-              <img
-                src="/assets/icons/mytrips/departure-time.svg"
-                class="detail-icon"
-                alt="departure"
-              />
-              <span class="detail-text text-muted">
-                {{ 'FLIGHTS.DEPARTURE' | translate }}
-                <strong class="time-value text-dark">{{
-                  formatFlightDate(getDeptDate(returnF))
-                }}</strong>
-              </span>
-            </div>
-            @if (getArrDate(returnF)) {
-              <div class="time-item d-flex gap-2">
-                <img
-                  src="/assets/icons/mytrips/arrival-time.svg"
-                  class="detail-icon"
-                  alt="arrival"
-                />
-                <span class="detail-text text-muted">
-                  {{ 'FLIGHTS.ARRIVAL' | translate }}
-                  <strong class="time-value text-dark">{{
-                    formatFlightDate(getArrDate(returnF))
-                  }}</strong>
-                </span>
-              </div>
-            }
-          </div>
-
-          <!-- Stops -->
-          <div
-            class="detail-row d-flex flex-wrap align-items-center gap-3 mt-1"
-          >
-            <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="stopsTriggered.emit({ itinerary: itinerary, index: 1 })">
-              <img
-                src="/assets/icons/mytrips/direct.svg"
-                class="detail-icon"
-                alt="stops"
-              />
-              <span class="meta-text text-primary font-medium select-stops-label">{{
-                getStopsLabel(returnF)
-              }}</span>
-            </div>
-
-            @if (getCabinClassLabel(returnF, itinerary); as cabinClass) {
-              <div class="meta-item d-flex align-items-center gap-1">
-                <img
-                  src="/assets/icons/mytrips/class.svg"
-                  class="detail-icon"
-                  alt="class"
-                />
-                <span class="meta-text">{{ cabinClass }}</span>
-              </div>
-            }
-
-            @if (getWeight(returnF, itinerary); as weight) {
-              <div class="meta-item d-flex align-items-center gap-1">
-                <img
-                  src="/assets/icons/mytrips/weight.svg"
-                  class="detail-icon"
-                  alt="weight"
-                />
-                <span class="meta-text">{{ 'FLIGHTS.WEIGHT' | translate:{ weight: weight } }}</span>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    }
-  </div>
-
-  <!-- Option Footer: Total Price -->
-  <div
-    class="option-footer d-flex align-items-center justify-content-between mt-3 pt-3"
-  >
-    <div class="price-section d-flex flex-column">
-      <span class="price-label">{{ 'FLIGHTS.TOTAL_PRICE' | translate }}</span>
-      <span class="price-value"
-        >{{ getTotalPrice(itinerary) | exchange : 'value': getCurrencyCode(itinerary) | number: "1.0-0" }}
-        <span class="currency-code">{{ getCurrencyCode(itinerary) | exchange : 'code' }}</span>
-      </span>
-    </div>
-    <div class="policy-badges-container">
-      <span class="refundability" [ngClass]="itinerary.isRefundable ? 'text-success':'text-danger'">{{ itinerary.isRefundable ? ('FLIGHTS.REFUNDABLE' | translate) : ('FLIGHTS.NON_REFUNDABLE' | translate) }}</span>
-      <span class="cancel-policy" (click)="policyTriggered.emit(itinerary)">{{ 'FLIGHTS.CANCEL_POLICY' | translate }}</span>
-    </div>
+  <div class="selected-flight-header d-flex align-items-center gap-2 mb-2">
+    <img
+      src="/assets/icons/mytrips/available-flights.svg"
+      alt="Selected Flight"
+      class="header-icon"
+    />
     @if (showSelectButton) {
-      <button type="button" class="btn btn-select-flight font-semibold" (click)="onSelectFlight()">
-        {{ 'FLIGHTS.SELECT' | translate }}
-      </button>
+      <h2 class="header-title mb-0">{{ 'FLIGHTS.RECOMMENDED' | translate }}</h2>
+    } @else {
+      <h2 class="header-title mb-0">{{ 'FLIGHTS.SELECTED' | translate }}</h2>
     }
+  </div>
+
+  <div class="option-block d-flex flex-column py-3">
+    <!-- Option Header -->
+    <div class="option-header d-flex align-items-center justify-content-between mb-3">
+      <span class="option-title">{{ passengerCountLabel }}</span>
+      <div class="airline-pill d-flex align-items-center gap-1 px-3 py-1 rounded-pill">
+        @if (getAirlineLogo(itinerary)) {
+          <img [src]="getAirlineLogo(itinerary)" alt="Airline" class="airline-icon" />
+        }
+        <span class="airline-text text-uppercase">{{ getAirlineName(itinerary) }}</span>
+      </div>
+    </div>
+
+    <!-- Flight Legs Container -->
+    <div class="flight-legs-container position-relative ps-2">
+      <!-- Outbound Flight -->
+      @if (getOutboundFlight(itinerary); as outbound) {
+        <div class="flight-leg d-flex flex-column position-relative mb-4">
+          <div class="leg-header d-flex align-items-center gap-2 mb-2">
+            <div class="timeline-node outbound d-flex align-items-center justify-content-center">
+              <img src="/assets/icons/mytrips/outbound.svg" alt="Outbound" class="leg-icon" />
+              <div class="timeline-line" [class.has-return]="getReturnFlight(itinerary) !== null"></div>
+            </div>
+            <span class="leg-title">{{ 'FLIGHTS.OUTBOUND' | translate }}</span>
+          </div>
+
+          <div class="leg-details ps-4 ms-2 d-flex flex-column gap-2">
+            <div class="detail-row d-flex align-items-center gap-2">
+              <img src="/assets/icons/mytrips/from.svg" class="detail-icon" alt="from/to" />
+              <span class="detail-text main-route">
+                {{ 'FLIGHTS.FROM_TO' | translate:{ from: getDeptCity(outbound), fromCode: getDeptCode(outbound), to: getArrCity(outbound), toCode: getArrCode(outbound) } }}
+              </span>
+            </div>
+
+            <div class="detail-row d-flex flex-column gap-3 mobile-details">
+              <div class="time-item d-flex align-items-center gap-2">
+                <img src="/assets/icons/mytrips/departure-time.svg" class="detail-icon" alt="departure" />
+                <span class="detail-text text-muted">
+                  {{ 'FLIGHTS.DEPARTURE' | translate }}
+                  <strong class="time-value text-dark">{{ formatFlightDate(getDeptDate(outbound)) }}</strong>
+                </span>
+              </div>
+              @if (getArrDate(outbound)) {
+                <div class="time-item d-flex align-items-center gap-2">
+                  <img src="/assets/icons/mytrips/arrival-time.svg" class="detail-icon" alt="arrival" />
+                  <span class="detail-text text-muted">
+                    {{ 'FLIGHTS.ARRIVAL' | translate }}
+                    <strong class="time-value text-dark">{{ formatFlightDate(getArrDate(outbound)) }}</strong>
+                  </span>
+                </div>
+              }
+            </div>
+
+            <div class="detail-row d-flex flex-wrap align-items-center gap-3 mt-1">
+              <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="openStops(itinerary, 0)">
+                <img src="/assets/icons/mytrips/direct.svg" class="detail-icon" alt="stops" />
+                <span class="meta-text text-primary font-medium select-stops-label">{{ getStopsLabel(outbound) }}</span>
+              </div>
+
+              @if (getCabinClassLabel(outbound, itinerary); as cabinClass) {
+                <div class="meta-item d-flex align-items-center gap-1">
+                  <img src="/assets/icons/mytrips/class.svg" class="detail-icon" alt="class" />
+                  <span class="meta-text">{{ cabinClass }}</span>
+                </div>
+              }
+
+              @if (getWeight(outbound, itinerary); as weight) {
+                <div class="meta-item d-flex align-items-center gap-1">
+                  <img src="/assets/icons/mytrips/weight.svg" class="detail-icon" alt="weight" />
+                  <span class="meta-text">{{ 'FLIGHTS.WEIGHT' | translate:{ weight: weight } }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Return Flight -->
+      @if (getReturnFlight(itinerary); as returnF) {
+        <div class="flight-leg d-flex flex-column position-relative">
+          <div class="leg-header d-flex align-items-center gap-2 mb-2">
+            <div class="timeline-node inbound d-flex align-items-center justify-content-center">
+              <img src="/assets/icons/mytrips/inbound.svg" alt="Inbound" class="leg-icon" />
+            </div>
+            <span class="leg-title">{{ 'FLIGHTS.RETURN' | translate }}</span>
+          </div>
+
+          <div class="leg-details ps-4 ms-2 d-flex flex-column gap-2">
+            <div class="detail-row d-flex align-items-center gap-2">
+              <img src="/assets/icons/mytrips/from.svg" class="detail-icon" alt="from/to" />
+              <span class="detail-text main-route">
+                {{ 'FLIGHTS.FROM_TO' | translate:{ from: getDeptCity(returnF), fromCode: getDeptCode(returnF), to: getArrCity(returnF), toCode: getArrCode(returnF) } }}
+              </span>
+            </div>
+
+            <div class="detail-row d-flex flex-wrap align-items-center gap-3">
+              <div class="time-item d-flex align-items-center gap-2">
+                <img src="/assets/icons/mytrips/departure-time.svg" class="detail-icon" alt="departure" />
+                <span class="detail-text text-muted">
+                  {{ 'FLIGHTS.DEPARTURE' | translate }}
+                  <strong class="time-value text-dark">{{ formatFlightDate(getDeptDate(returnF)) }}</strong>
+                </span>
+              </div>
+              @if (getArrDate(returnF)) {
+                <div class="time-item d-flex align-items-center gap-2">
+                  <img src="/assets/icons/mytrips/arrival-time.svg" class="detail-icon" alt="arrival" />
+                  <span class="detail-text text-muted">
+                    {{ 'FLIGHTS.ARRIVAL' | translate }}
+                    <strong class="time-value text-dark">{{ formatFlightDate(getArrDate(returnF)) }}</strong>
+                  </span>
+                </div>
+              }
+            </div>
+
+            <div class="detail-row d-flex flex-wrap align-items-center gap-3 mt-1">
+              <div class="meta-item d-flex align-items-center gap-1 stops-trigger" (click)="openStops(itinerary, 1)">
+                <img src="/assets/icons/mytrips/direct.svg" class="detail-icon" alt="stops" />
+                <span class="meta-text text-primary font-medium select-stops-label">{{ getStopsLabel(returnF) }}</span>
+              </div>
+
+              @if (getCabinClassLabel(returnF, itinerary); as cabinClass) {
+                <div class="meta-item d-flex align-items-center gap-1">
+                  <img src="/assets/icons/mytrips/class.svg" class="detail-icon" alt="class" />
+                  <span class="meta-text">{{ cabinClass }}</span>
+                </div>
+              }
+
+              @if (getWeight(returnF, itinerary); as weight) {
+                <div class="meta-item d-flex align-items-center gap-1">
+                  <img src="/assets/icons/mytrips/weight.svg" class="detail-icon" alt="weight" />
+                  <span class="meta-text">{{ 'FLIGHTS.WEIGHT' | translate:{ weight: weight } }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Option Footer: Total Price + Policy + Select -->
+    <div class="option-footer d-flex align-items-center justify-content-between mt-3 pt-3">
+      <div class="price-section d-flex flex-column">
+        <span class="price-label">{{ 'FLIGHTS.TOTAL_PRICE' | translate }}</span>
+        <span class="price-value"
+          >{{ getTotalPrice(itinerary) | exchange : 'value': getCurrencyCode(itinerary) | number: "1.0-0" }}
+          <span class="currency-code">{{
+            getCurrencyCode(itinerary) | exchange : 'code'
+          }}</span>
+        </span>
+      </div>
+      <div class="policy-badges-container">
+        <span class="refundability" [ngClass]="itinerary.isRefundable ? 'text-success':'text-danger'">{{ itinerary.isRefundable ? ('FLIGHTS.REFUNDABLE' | translate) : ('FLIGHTS.NON_REFUNDABLE' | translate) }}</span>
+        <span class="cancel-policy" (click)="policyTriggered.emit(itinerary)">{{ 'FLIGHTS.CANCEL_POLICY' | translate }}</span>
+      </div>
+      <div class="select-action" [class.is-empty]="!showSelectButton">
+        @if (showSelectButton) {
+          <button type="button" class="btn btn-select-flight font-semibold" (click)="onSelectFlight()">
+            {{ 'FLIGHTS.SELECT' | translate }}
+          </button>
+        }
+      </div>
+    </div>
   </div>
 </div>

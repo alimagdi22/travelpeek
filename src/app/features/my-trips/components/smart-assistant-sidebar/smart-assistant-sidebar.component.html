@@ -133,6 +133,91 @@
     } @else if (!offlineServices.length) {
       <div class="section-card">
         <p class="offline-empty mb-0">{{ 'ASSISTANT.NO_EXTRAS' | translate }}</p>
+        <div class="offline-selected-summary no-offline-services">
+          <div class="d-flex flex-column align-items-center justify-content-between gap-2">
+            @if (flightCheckoutService.selectedFlight?.airItineraryDTO?.passengerFareBreakDownDTOs; as passengerFares) {
+              @for (fare of passengerFares; track fare) {
+                <ng-container [ngSwitch]="fare.passengerType">
+                  <div class="ticket-details d-flex align-items-center justify-content-between w-100 mb-2">
+                    <p class="mb-0">
+                      {{
+                        fare.passengerType === 'ADT'
+                          ? ('checkout.BreakDown.passengerType.adultFare' | translate)
+                          : fare.passengerType === 'CNN' || fare.passengerType === 'CHD'
+                            ? ('checkout.BreakDown.passengerType.childFare' | translate)
+                            : ('checkout.BreakDown.passengerType.infantFare' | translate)
+                      }}
+                      <!-- Adult Fare: -->
+                    </p>
+                    <p class="mb-0">
+                      {{ selectedFlightCurrency | exchange: 'code' }}
+                      {{ getPassengerDisplayedFare(fare) | exchange: 'value': selectedFlightCurrency | number: '1.0-0' }}
+                      x {{ fare.passengerQuantity }}
+                    </p>
+                  </div>
+                  @if (fare.flightFaresDTOs) {
+                    @for (fareDto of fare.flightFaresDTOs; track fareDto) {
+                      <!-- @if (fareDto.fareType === 'BaseFare') {
+                        <div class="ticket-details">
+                          @if (
+                            (fare.flightFaresDTOs | fareFilter: 'EquivFare')?.fareAmount &&
+                            (fare.flightFaresDTOs | fareFilter: 'EquivFare')?.fareAmount !== fareDto.fareAmount
+                          ) {
+                            <p class="fare">{{ 'checkout.BreakDown.fareType.baseFare' | translate }}</p>
+                            <p>{{ (fare.flightFaresDTOs | fareFilter: 'EquivFare')?.fareAmount | exchange: 'value': selectedFlightCurrency }}</p>
+                          } @else {
+                            <p class="fare">{{ 'checkout.BreakDown.fareType.baseFare' | translate }}</p>
+                            <p>{{ fareDto.fareAmount | exchange: 'value': selectedFlightCurrency }}</p>
+                          }
+                        </div>
+                      }
+                      @if (fareDto.fareType === 'TotalTax') {
+                        <div class="ticket-details">
+                          <p class="fare">{{ 'checkout.BreakDown.fareType.totalTax' | translate }}</p>
+                          <p>{{ fareDto.fareAmount | exchange: 'value': selectedFlightCurrency }}</p>
+                        </div>
+                      } -->
+                    }
+                  }
+                </ng-container>
+              }
+            }
+          </div>
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <span>{{ 'ASSISTANT.SELECTED_EXTRAS' | translate }}</span>
+            <p class="mb-0">
+              {{ selectedServicesTotal | exchange: 'value': selectedServicesCurrency | number: '1.0-0' }}
+              {{ selectedServicesCurrency | exchange: 'code' }}
+            </p>
+          </div>
+          @if (flightCheckoutService.selectedFlight && flightCheckoutService.selectedFlight.airItineraryDTO && flightCheckoutService.selectedFlight.airItineraryDTO.itinTotalFare && flightCheckoutService.selectedFlight.airItineraryDTO.itinTotalFare.dValue && flightCheckoutService.selectedFlight.airItineraryDTO.itinTotalFare.dValue > 0) {
+            <div class="ticket-details d-flex align-items-center justify-content-between w-100 mb-2">
+              <p class="fare">{{ 'COMMON.DISCOUNT' | translate }}</p>
+              <p>
+                (
+                {{ flightCheckoutService.selectedFlight.airItineraryDTO.itinTotalFare.dValue | exchange: 'value': selectedFlightCurrency | number: '1.0-0' }}
+                {{ selectedFlightCurrency | exchange: 'code' }}
+                )
+              </p>
+            </div>
+          }
+
+          @if (hasSelectedFlight) {
+            <div class="ticket-details d-flex align-items-center justify-content-between w-100 mb-2">
+              <strong class="fare">{{ 'COMMON.TOTAL' | translate }}</strong>
+              <strong>
+                @if (sharedService.selectedGatewayAmount > 0) {
+                  {{ totalFareWithGateway | exchange: 'value': selectedCurrencyCode | number: '1.0-0' }}
+                  {{ selectedCurrencyCode | exchange: 'code' }}
+                } @else {
+                  {{ selectedFlightAmount | exchange: 'value': selectedFlightCurrency | number: '1.0-0' }}
+                  {{ selectedFlightCurrency | exchange: 'code' }}
+                }
+              </strong>
+            </div>
+          }
+          <p class="offline-selected-count mb-0">{{ (selectedServicesCount === 1 ? 'ASSISTANT.SERVICES_ADDED' : 'ASSISTANT.SERVICES_ADDED_PLURAL') | translate:{ count: selectedServicesCount } }}</p>
+        </div>
       </div>
     } @else {
       @for (service of offlineServices; track service.serviceCode) {

@@ -148,6 +148,25 @@
   }
 }
 
+.route-text {
+  color: #0b1c30;
+  font-size: 14px;
+}
+
+.route-arrow {
+  display: inline-block;
+}
+
+:host-context([dir='rtl']) .route-arrow,
+:host-context(.rtl) .route-arrow {
+  transform: scaleX(-1);
+}
+
+.duration-text{
+  color: #004ac6;
+  font-size: 14px;
+}
+
 .policy-modal-footer {
   border-top: 1px solid rgba(11, 28, 48, 0.08);
 

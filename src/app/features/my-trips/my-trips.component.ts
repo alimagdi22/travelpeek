@@ -1918,7 +1918,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
       this.pccMatches(item?.pcc, pcc)
     );
     if (itinerary) {
-      this.openStopsModal(itinerary, -1);
+      this.openStopsModal(itinerary, -1, true);
     }
   }
 
@@ -2834,6 +2834,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
   showStopsModal = false;
   selectedItineraryForStops: IAirItinerary | null = null;
   selectedStopsIndex = 0;
+  showStopsSelectButton = true;
 
   // ── Modal Helper Methods ──
   openCancelPolicy(itinerary: IAirItinerary) {
@@ -2961,14 +2962,16 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
     return itinerary?.itinTotalFare?.currencyCode ?? '';
   }
 
-  openStopsModal(itinerary: any, legIndex: number = 0) {
+  openStopsModal(itinerary: any, legIndex: number = 0, showSelectButton = true) {
     this.selectedItineraryForStops = itinerary;
     this.selectedStopsIndex = legIndex ?? 0;
+    this.showStopsSelectButton = showSelectButton;
     this.showStopsModal = true;
   }
 
   closeStopsModal() {
     this.showStopsModal = false;
+    this.showStopsSelectButton = true;
   }
 
   getActiveLeg(): IFlight | null {

@@ -36,10 +36,6 @@
     <div class="form-group d-flex flex-column gap-1">
       <label class="form-label text-xs text-secondary font-semibold mb-1">{{ 'FORMS.EMAIL' | translate }} <span class="text-danger">*</span></label>
       <div class="input-group-custom d-flex align-items-center px-3 py-2 rounded-3 border" [class.border-danger]="isEmailInvalid">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2 text-icon">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-          <polyline points="22,6 12,13 2,6"></polyline>
-        </svg>
         <input
           type="email"
           class="border-0 bg-transparent flex-grow-1 outline-none text-sm text-dark font-medium"
@@ -54,7 +50,7 @@
     <div class="pt-2 d-flex justify-content-end">
       <button type="button" class="btn btn-primary-custom px-4 py-2 text-sm font-semibold rounded-3 d-flex align-items-center gap-2" (click)="onNextClick()">
         {{ 'FORMS.NEXT' | translate }}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="next-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
         </svg>

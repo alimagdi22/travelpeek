@@ -88,7 +88,7 @@
                     <app-selected-flight
                       [itinerary]="msg.itineraries ? msg.itineraries[0] : null"
                       [passengerCountLabel]="msg.passengerCountLabel || ''"
-                      (stopsTriggered)="openStopsModal($event.itinerary, $event.index)"
+                      (stopsTriggered)="openStopsModal($event.itinerary, $event.index, false)"
                       (policyTriggered)="openCancelPolicy($event)"
                     ></app-selected-flight>
                   }
@@ -168,7 +168,7 @@
                   <div class="system-bubble p-1 rounded-4 w-100">
                     <app-available-flights
                       [itineraries]="msg.itineraries"
-                      (stopsTriggered)="openStopsModal($event.itinerary, $event.index)"
+                      (stopsTriggered)="openStopsModal($event.itinerary, $event.index, true)"
                       (policyTriggered)="openCancelPolicy($event)"
                     ></app-available-flights>
                   </div>
@@ -469,7 +469,7 @@
 
   <!-- Smart Assistant Right Sidebar Component -->
   @if (isSmartAssistantVisible) {
-    <app-smart-assistant-sidebar #smartAssistantSidebar (stopsTriggered)="openStopsModal($event.itinerary, $event.index)"></app-smart-assistant-sidebar>
+    <app-smart-assistant-sidebar #smartAssistantSidebar (stopsTriggered)="openStopsModal($event.itinerary, $event.index, true)"></app-smart-assistant-sidebar>
   }
   </div>
 </div>
@@ -636,6 +636,7 @@
   [isOpen]="showStopsModal"
   [leg]="selectedItineraryForStops"
   [selectedStopsIndex]="selectedStopsIndex"
+  [showSelectButton]="showStopsSelectButton"
   (closeModal)="closeStopsModal()"
 ></app-flight-stops-modal>
 

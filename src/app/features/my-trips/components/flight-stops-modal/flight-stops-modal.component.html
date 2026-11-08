@@ -23,14 +23,16 @@
               <span class="text-xs text-muted d-block uppercase tracking-wider" style="font-size: 11px; text-transform: uppercase;">
                 {{ displayLeg.label }}
               </span>
-              <strong style="color: #0b1c30; font-size: 14px;">
-                {{ getDeptCity(leg) }} ({{ getDeptCode(leg) }}) &rarr; {{ getArrCity(leg) }} ({{ getArrCode(leg) }})
+              <strong class="route-text d-inline-flex align-items-center gap-1">
+                <span>{{ getDeptCity(leg) }} ({{ getDeptCode(leg) }})</span>
+                <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                <span>{{ getArrCity(leg) }} ({{ getArrCode(leg) }})</span>
               </strong>
             </div>
             <div class="text-end">
               <span class="text-xs text-muted d-block uppercase tracking-wider" style="font-size: 11px; text-transform: uppercase;">{{ 'STOPS.TOTAL_DURATION' | translate }}</span>
-              <strong style="color: #004ac6; font-size: 14px;">
-                {{ leg.elapsedTime | hourminute: 'en' }}
+              <strong class="duration-text">
+                {{ leg.elapsedTime | hourminute: lang }}
               </strong>
             </div>
           </div>
@@ -86,7 +88,9 @@
                     </span>
                   </div>
 
-                  @if (segment.operatedAirline && segment.operatedAirline.airlineName !== segment.flightAirline.airlineName) {
+
+
+                  @if (segment.operatedAirline && segment.operatedAirline.airlineName !== segment.flightAirline.airlineName && segment.operatedAirline.airlineName) {
                     <div class="text-xs text-muted mt-1" style="font-size: 11px;">
                       {{ 'STOPS.OPERATED_BY' | translate:{ airline: segment.operatedAirline.airlineName } }}
                     </div>
@@ -142,10 +146,12 @@
             </strong>
           }
         </div>
-        <button class="btn btn-select-flight d-flex align-items-center gap-2 px-4 py-2" (click)="onSelectFlight()">
-          <mat-icon style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">check_circle</mat-icon>
-          <span>{{ 'STOPS.SELECT' | translate }}</span>
-        </button>
+        @if (showSelectButton) {
+          <button class="btn btn-select-flight d-flex align-items-center gap-2 px-4 py-2" (click)="onSelectFlight()">
+            <mat-icon style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">check_circle</mat-icon>
+            <span>{{ 'STOPS.SELECT' | translate }}</span>
+          </button>
+        }
       </div>
 
     </div>
