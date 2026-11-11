@@ -126,6 +126,8 @@ describe('MyTripsComponent search results (mocked API)', () => {
       getWegoClickId: () => sharedService.wegoParams?.wego_click_id || '',
       hasWegoClickId: () => !!sharedService.wegoParams?.wego_click_id,
       clearWegoParams: jasmine.createSpy('clearWegoParams'),
+      setSelectedCurrency: jasmine.createSpy('setSelectedCurrency').and.returnValue(true),
+      currencyChanged$: new Subject<any>(),
     };
 
     await TestBed.configureTestingModule({
@@ -193,6 +195,10 @@ describe('MyTripsComponent search results (mocked API)', () => {
           provide: HomePageService,
           useValue: {
             allCurrency: [{ Currency_Code: 'EGP', rate: 1 }],
+            selectedCurrency: { Currency_Code: 'AED', rate: 1 },
+            loader: false,
+            notify: new Subject<void>(),
+            getCurrency: jasmine.createSpy('getCurrency'),
           },
         },
       ],
@@ -639,8 +645,8 @@ describe('MyTripsComponent search results (mocked API)', () => {
     discardPeriodicTasks();
 
     const errorMsg = [...component.messages].reverse().find((m) => m.sender === 'system');
-    expect(errorMsg?.text).toContain('Something went wrong. Please try again later.');
     expect(errorMsg?.showEnterNamesManually).toBeTrue();
+    expect(errorMsg?.text).toContain('PASSPORT_READ_FAILED_MANUAL');
     expect(component.messages.some((m) => m.isPayment)).toBeFalse();
   }));
 });

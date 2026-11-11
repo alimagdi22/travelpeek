@@ -43,12 +43,13 @@
     <span class="section-label d-block mb-2.5">{{ 'FLIGHTS.SELECT_METHOD' | translate }}</span>
     <div class="payment-buttons d-flex gap-3 flex-wrap">
       @for (gate of gateways; track $index) {
-        <button 
+        <button
           type="button"
           class="payment-btn flex-grow-1 d-flex align-items-center justify-content-center gap-2 px-3 py-2.5 rounded-3 border-0"
           [class.selected]="selectedGateway === gate"
           (click)="selectGatewayMethod(gate)"
         >
+        <input type="radio" name="payment-method" id="payment-method-{{ $index }}" [value]="gate.gatewayCode" [checked]="selectedGateway === gate" (change)="selectGatewayMethod(gate)">
           @if (getGatewayImage(gate)) {
             <img [src]="getGatewayImage(gate)" [alt]="getGatewayMethod(gate)" />
           } @else {
@@ -76,9 +77,9 @@
   }
 
   <!-- Complete Payment Button -->
-  <button 
-    class="btn btn-complete-payment w-100 font-semibold mb-4 d-flex align-items-center justify-content-center gap-2" 
-    [disabled]="saveBookingLoader || payLaterSuccess === true" 
+  <button
+    class="btn btn-complete-payment w-100 font-semibold mb-4 d-flex align-items-center justify-content-center gap-2"
+    [disabled]="saveBookingLoader || payLaterSuccess === true"
     (click)="completePayment()"
   >
     @if (saveBookingLoader) {

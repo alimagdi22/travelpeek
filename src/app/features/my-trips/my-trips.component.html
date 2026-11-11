@@ -83,7 +83,7 @@
               @if (msg.isFlightSelection) {
                 <div class="system-text-bubble p-3 px-4 rounded-4 shadow-sm w-100 d-flex flex-column gap-3" [class.animating]="msg.isAnimating">
                   @if (msg.itineraries && msg.itineraries.length > 0) {
-                    <p class="mb-0 system-intro-text">{{ 'MY_TRIPS.SELECTED_FLIGHT' | translate }}</p>
+                    <!-- <p class="mb-0 system-intro-text">{{ 'MY_TRIPS.SELECTED_FLIGHT' | translate }}</p> -->
 
                     <app-selected-flight
                       [itinerary]="msg.itineraries ? msg.itineraries[0] : null"
@@ -136,6 +136,15 @@
                   <div class="system-text-bubble p-3 px-4 rounded-4 shadow-sm w-100" [class.animating]="msg.isAnimating">
                     @if (msg.recommendedHtml) {
                       <p class="mb-0 system-intro-text" [innerHTML]="msg.recommendedHtml" (click)="onRecommendedAirlineClick($event)"></p>
+                    } @else if (msg.showEnterNamesManually) {
+                      <p class="mb-0 system-intro-text">
+                        {{ 'MY_TRIPS.PASSPORT_READ_FAILED_MANUAL_BEFORE' | translate }}<button
+                          type="button"
+                          class="manual-entry-link"
+                          (click)="enterNamesManually()"
+                          [disabled]="msg.actionsDisabled"
+                        >{{ 'MY_TRIPS.PASSPORT_ENTER_DETAILS_MANUALLY' | translate }}</button>{{ 'MY_TRIPS.PASSPORT_READ_FAILED_MANUAL_AFTER' | translate }}{{ msg.manualEntryExtra || '' }}
+                      </p>
                     } @else if (msg.text) {
                       <p class="mb-0 system-intro-text" [appTypewriter]="msg.text" [animate]="!!msg.isAnimating" (typeEnd)="onTypewriterComplete(msg)"></p>
                     }

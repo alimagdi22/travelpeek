@@ -1,12 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { currencyModel, HomePageService } from 'rp-travel-ui';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedService {
   private http = inject(HttpClient);
+  private homePageService = inject(HomePageService);
   conversationId: string | null = null;
 
   constructor() {}
@@ -15,11 +17,13 @@ export class SharedService {
   private searchQuerySubject = new BehaviorSubject<string | null>(null);
   private selectedItinerarySubject = new BehaviorSubject<any>(null);
   private messageSubject = new Subject<any>();
+  private currencyChanged = new Subject<currencyModel>();
 
   user$ = this.userSubject.asObservable();
   searchQuery$ = this.searchQuerySubject.asObservable();
   selectedItinerary$ = this.selectedItinerarySubject.asObservable();
   message$ = this.messageSubject.asObservable();
+  currencyChanged$ = this.currencyChanged.asObservable();
 
   travellersDetails: any = {
     contactDetails: null,
@@ -53,6 +57,16 @@ export class SharedService {
 
   clearWegoParams() {
     this.wegoParams = null;
+  }
+
+  setSelectedCurrency(currency: currencyModel | null | undefined): boolean {
+    if (!currency?.Currency_Code) return false;
+    this.homePageService.selectedCurrency = currency;
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem('curr', String(currency.Currency_Code).replaceAll('"', ' '));
+    }
+    this.currencyChanged.next(currency);
+    return true;
   }
 
   selectGatewayMethod(gate: any) {

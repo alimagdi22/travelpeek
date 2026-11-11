@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, OnDestroy, DoCheck, AfterViewChecked, ViewChild, ElementRef, DestroyRef, HostListener } from '@angular/core';
 import { FormArray } from '@angular/forms';
-import { FlightResultService, IAirItinerary, IFlight, UserProfileService, FlightCheckoutApiService, FlightCheckoutService } from 'rp-travel-ui';
+import { FlightResultService, HomePageService, IAirItinerary, IFlight, UserProfileService, FlightCheckoutApiService, FlightCheckoutService } from 'rp-travel-ui';
 import { SharedService } from '../../shared/shared.service';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { formatFlightDateTime, localizeCabinClass } from '../../shared/utils/flight-display.util';
@@ -11,6 +11,7 @@ import * as countries from 'world-countries';
 import { TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { LanguageService, AppLanguage } from '../../core/services/language.service';
+import { CURRENCY_DEFAULT } from '../../core/constants/default-currency';
 import { SmartAssistantSidebarComponent } from './components/smart-assistant-sidebar/smart-assistant-sidebar.component';
 @Component({
   selector: 'app-my-trips',
@@ -59,6 +60,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
   profileService = inject(UserProfileService);
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
+  private homePageService = inject(HomePageService);
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   private subscription = new Subscription();
@@ -444,6 +446,18 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
     if (/^Passport details were read successfully\./i.test(trimmed) || /^First name:/im.test(trimmed)) {
       return this.localizePassportDetailsBlock(trimmed);
     }
+    const selectedFlightMatch = trimmed.match(
+      /^I selected the flight with (.+?), departure date (.+), arrival date (.+) and class (.+)$/i,
+    );
+    if (selectedFlightMatch) {
+      return this.translate.instant('MY_TRIPS.SELECTED_FLIGHT_USER', {
+        airline: selectedFlightMatch[1].trim(),
+        departure: selectedFlightMatch[2].trim(),
+        arrival: selectedFlightMatch[3].trim(),
+        cabin: selectedFlightMatch[4].trim(),
+      });
+    }
+
     if (/^enter names manually$/i.test(trimmed)) {
       return this.translate.instant('MY_TRIPS.ENTER_NAMES_MANUALLY');
     }
@@ -1787,6 +1801,34 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
     this.refreshWegoWelcomeMessage();
   }
 
+  private applyWegoSelectedCurrency(code?: string | null): void {
+    if (!this.sharedService.hasWegoClickId()) return;
+
+    const currencyCode = String(code || '').trim().toUpperCase();
+    if (!currencyCode) return;
+
+    const apply = (): boolean => {
+      const match = this.homePageService.allCurrency?.find(
+        (currency) => currency.Currency_Code?.toUpperCase() === currencyCode,
+      );
+      return this.sharedService.setSelectedCurrency(match);
+    };
+
+    if (apply()) return;
+
+    if (!this.homePageService.allCurrency?.length && !this.homePageService.loader) {
+      this.homePageService.getCurrency(
+        this.homePageService.selectedCurrency?.Currency_Code || CURRENCY_DEFAULT.Currency_Code,
+      );
+    }
+
+    const waitForCurrencies = this.homePageService.notify.subscribe(() => {
+      if (apply()) waitForCurrencies.unsubscribe();
+    });
+    this.subscription.add(waitForCurrencies);
+    if (apply()) waitForCurrencies.unsubscribe();
+  }
+
   private refreshWegoWelcomeMessage(): void {
     if (this.chatWelcomeKey !== 'MY_TRIPS.WEGO_WELCOME') {
       return;
@@ -1837,6 +1879,9 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
       }
 
       this.applyWegoSelectedLanguage(selected.searchCriteria?.language);
+      this.applyWegoSelectedCurrency(
+        selected.searchCriteria?.currency || selected.airItineraryDTO?.itinTotalFare?.currencyCode,
+      );
       this.persistWegoSearchCriteria(selected);
       this.sharedService.setSelectedItinerary(selectedItinerary);
       void this.handleFlightSelection(selectedItinerary).finally(() => {
@@ -2064,7 +2109,12 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
 
     const formattedDept = formatFlightDateTime(deptDate, this.translate.currentLang) || deptDate;
     const formattedArr = formatFlightDateTime(arrDate, this.translate.currentLang) || arrDate;
-    const userMsgText = `I selected the flight with ${this.airlineName}, departure date ${formattedDept}, arrival date ${formattedArr} and class ${cabinClass}`;
+    const userMsgText = this.translate.instant('MY_TRIPS.SELECTED_FLIGHT_USER', {
+      airline: this.airlineName,
+      departure: formattedDept,
+      arrival: formattedArr,
+      cabin: cabinClass,
+    });
     const promptText = this.translate.instant('MY_TRIPS.CONTACT_PROMPT');
     const sequenceId = this.beginChatSequence();
     this.isTyping = false;
@@ -2167,9 +2217,8 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
       if (this.flightResultService.normalErrorStatus) {
         this.sharedService.addMessage({
           sender: 'system',
-          text: this.localizeChatDisplayText(
-            this.flightResultService.normalError || this.translate.instant('MY_TRIPS.PASSPORT_READ_FAILED'),
-          ),
+          text: this.translate.instant('MY_TRIPS.PASSPORT_READ_FAILED_MANUAL'),
+          showEnterNamesManually: true,
         });
         this.scrollToBottom();
         return;
@@ -2182,7 +2231,9 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
           : '';
         this.sharedService.addMessage({
           sender: 'system',
-          text: `${this.localizeChatDisplayText(parsed.reply || this.translate.instant('MY_TRIPS.PASSPORT_READ_FAILED_MANUAL'))}${missing}`,
+          text: `${this.translate.instant('MY_TRIPS.PASSPORT_READ_FAILED_MANUAL')}${missing}`,
+          showEnterNamesManually: true,
+          manualEntryExtra: missing,
         });
         this.scrollToBottom();
         return;
@@ -2604,7 +2655,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
       nextMsg.isAnimating = false;
       this.scrollToBottom();
       this.holdSystemQueue(500);
-    } else if (nextMsg.recommendedHtml) {
+    } else if (nextMsg.recommendedHtml || nextMsg.showEnterNamesManually) {
       nextMsg.isAnimating = false;
       this.scrollToLastSystemMessage();
       this.processNextSystemAnimation();

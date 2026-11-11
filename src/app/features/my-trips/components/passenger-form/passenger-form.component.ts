@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
 import * as countries from 'world-countries';
 
 export interface PassengerFormData {
@@ -34,7 +35,7 @@ export class PassengerFormComponent implements OnInit, OnChanges {
   @Input() passengerType: 'adult' | 'child' | 'infant' = 'adult';
   @Input() prefill: PassengerFormPrefill | null = null;
   @Output() formSubmitted = new EventEmitter<PassengerFormData>();
-
+  translate = inject(TranslateService);
   passengerForm!: FormGroup;
   isConfirming = false;
   hasSubmitted = false;

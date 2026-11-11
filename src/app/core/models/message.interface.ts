@@ -34,6 +34,8 @@ export interface Message {
   };
   showPassportReview?: boolean;
   passportTraveler?: Record<string, string | null>;
+  showEnterNamesManually?: boolean;
+  manualEntryExtra?: string;
   actionsDisabled?: boolean;
 }
 

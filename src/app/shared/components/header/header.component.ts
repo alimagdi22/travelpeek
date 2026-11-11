@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -33,6 +33,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   profileService = inject(UserProfileService);
   sharedService = inject(SharedService);
   languageService = inject(LanguageService);
+  private cdr = inject(ChangeDetectorRef);
   successLogin = false;
   public selectedCurrency: currencyModel = CURRENCY_DEFAULT;
   isMobileMenuOpen = false;
@@ -75,20 +76,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const storedCurrency = this.isBrowser ? sessionStorage.getItem('curr') : null;
     this.homePageService.getCurrency(storedCurrency || CURRENCY_DEFAULT.Currency_Code);
     this.homePageService.getPointOfSale();
-    if (storedCurrency) {
-      this.subscription.add(
-        this.homePageService.notify.subscribe(() => {
-          const currency = this.homePageService.allCurrency.find(
-            (c) => c.Currency_Code === storedCurrency,
-          );
-          if (currency) {
-            this.homePageService.selectedCurrency = currency;
-          }
-        }),
-      );
-    } else {
-      this.homePageService.selectedCurrency = this.selectedCurrency;
+    if (!storedCurrency) {
+      this.sharedService.setSelectedCurrency(this.selectedCurrency);
     }
+    this.subscription.add(
+      this.homePageService.notify.subscribe(() => this.syncSelectedCurrency()),
+    );
+    this.subscription.add(
+      this.sharedService.currencyChanged$.subscribe(() => this.cdr.markForCheck()),
+    );
     this.subscription.add(
       this.profileService.notify.subscribe((status) => {
         status === 0 ? (this.successLogin = true) : (this.successLogin = false);
@@ -132,12 +128,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   updateCurrency(currency: currencyModel) {
-    this.homePageService.selectedCurrency = currency;
-    let currency_ = currency.Currency_Code.replaceAll('"', ' ');
-    if (this.isBrowser) {
-      sessionStorage.setItem('curr', currency_);
-    }
+    this.sharedService.setSelectedCurrency(currency);
     this.flightResult.updateCurrencyCode(currency.Currency_Code);
+  }
+
+  private syncSelectedCurrency() {
+    const storedCode = this.isBrowser ? sessionStorage.getItem('curr') : null;
+    const code = String(
+      storedCode || this.homePageService.selectedCurrency?.Currency_Code || CURRENCY_DEFAULT.Currency_Code,
+    )
+      .trim()
+      .toUpperCase();
+    const match = this.homePageService.allCurrency?.find(
+      (currency) => currency.Currency_Code?.toUpperCase() === code,
+    );
+    if (match) {
+      this.sharedService.setSelectedCurrency(match);
+    }
   }
 
   logout() {

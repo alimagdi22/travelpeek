@@ -131,7 +131,7 @@
     <div class="pt-2 d-flex justify-content-end">
       <button type="button" class="btn btn-primary-custom px-4 py-2 text-sm font-semibold rounded-3 d-flex align-items-center gap-2" (click)="onNextClick()">
         {{ 'FORMS.NEXT' | translate }}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="icon-arrow" [class.rotate-180]="translate.currentLang === 'ar'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
         </svg>
