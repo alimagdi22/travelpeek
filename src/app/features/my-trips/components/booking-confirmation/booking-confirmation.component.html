@@ -1,0 +1,215 @@
+@if (confirmation) {
+  <div class="confirmation-card p-4 shadow-sm">
+    <!-- Header -->
+    <div class="confirmation-header d-flex align-items-start gap-3 mb-3">
+      <div class="success-badge d-flex align-items-center justify-content-center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div class="flex-grow-1">
+        <h2 class="header-title mb-1">{{ 'CHAT_CONFIRMATION.TITLE' | translate }}</h2>
+        <p class="header-subtitle mb-0">{{ 'CHAT_CONFIRMATION.SUBTITLE' | translate }}</p>
+      </div>
+      <span class="status-pill">{{ 'CHAT_CONFIRMATION.STATUS_CONFIRMED' | translate }}</span>
+    </div>
+
+    <!-- Booking references -->
+    <div class="reference-box d-flex flex-wrap mb-4">
+      <div class="reference-item">
+        <span class="field-label">{{ 'CHAT_CONFIRMATION.BOOKING_ID' | translate }}</span>
+        <span class="reference-value" dir="ltr">{{ confirmation.hgNumber || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+      </div>
+      <div class="reference-item">
+        <span class="field-label">{{ 'CHAT_CONFIRMATION.PNR' | translate }}</span>
+        <span class="reference-value" dir="ltr">{{ confirmation.pnr || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+      </div>
+    </div>
+
+    <!-- Passengers -->
+    @if (passengers.length) {
+      <section class="confirmation-section mb-4">
+        <h3 class="section-title">{{ 'CHAT_CONFIRMATION.PASSENGERS' | translate }}</h3>
+        <div class="d-flex flex-column gap-2">
+          @for (passenger of passengers; track $index) {
+            <div class="info-box info-grid">
+              <div class="info-item">
+                <span class="field-label">{{ 'CHAT_CONFIRMATION.PASSENGER_NAME' | translate }}</span>
+                <span class="field-value">{{ passengerName(passenger) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="field-label">{{ 'CHAT_CONFIRMATION.PASSPORT_NUMBER' | translate }}</span>
+                <span class="field-value">{{ passenger.passportNumber || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="field-label">{{ 'CHAT_CONFIRMATION.TICKET' | translate }}</span>
+                <span class="field-value">{{ passenger.ticketNumber || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="field-label">{{ 'CHAT_CONFIRMATION.AIRLINE_REFERENCE' | translate }}</span>
+                <span class="field-value">{{ airlineReference || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Flight details -->
+    @if (flights.length) {
+      <section class="confirmation-section mb-4">
+        <h3 class="section-title">{{ 'CHAT_CONFIRMATION.FLIGHT_DETAILS' | translate }}</h3>
+        <div class="d-flex flex-column gap-3">
+          @for (flight of flights; track $index) {
+            @if (firstSegment(flight); as dep) {
+              @if (lastSegment(flight); as arr) {
+                <div class="info-box flight-box">
+                  <!-- Airline -->
+                  <div class="airline d-flex align-items-center gap-2 mb-3">
+                    @if (flight.flightAirline.airlineLogo) {
+                      <img [src]="flight.flightAirline.airlineLogo" [alt]="flight.flightAirline.airlineName" class="airline-logo" />
+                    } @else {
+                      <img src="/assets/icons/mytrips/airline.svg" alt="" class="airline-logo is-fallback" />
+                    }
+                    <div class="d-flex flex-column">
+                      <span class="airline-name">{{ flight.flightAirline.airlineName || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+                      @if (dep.supplierRefID) {
+                        <span class="airline-ref">{{ 'CHAT_CONFIRMATION.AIRLINE_REF' | translate }} {{ dep.supplierRefID }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Path -->
+                  <div class="path d-flex align-items-center gap-2 mb-3">
+                    <div class="path-end">
+                      <span class="path-time" dir="ltr">{{ time(dep.departureDate) }}</span>
+                      <span class="path-code">{{ dep.departureTerminalAirport.cityCode }}</span>
+                    </div>
+                    <div class="path-line flex-grow-1">
+                      <span class="path-dot"></span>
+                      <span class="path-dash"></span>
+                      <span class="path-duration">{{ duration(flight.elapsedTime) }}</span>
+                      <span class="path-dash"></span>
+                      <span class="path-dot"></span>
+                    </div>
+                    <div class="path-end text-end">
+                      <span class="path-time" dir="ltr">{{ time(arr.arrivalDate) }}</span>
+                      <span class="path-code">{{ arr.arrivalTerminalAirport.cityCode }}</span>
+                    </div>
+                  </div>
+
+                  <div class="stops-row d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="stops-pill" [class.is-direct]="!flight.stopsNum">{{ stopsLabel(flight) }}</span>
+                    @if (flight.stopsNum) {
+                      <span class="stops-text">
+                        {{ stopCodes(flight) }}
+                        @if (dep.transitTime) {
+                          · {{ 'CHAT_CONFIRMATION.LAYOVER' | translate: { time: dep.transitTime } }}
+                        }
+                      </span>
+                    }
+                  </div>
+
+                  <!-- Departure / Arrive -->
+                  <div class="dest-grid">
+                    <div class="dest">
+                      <div class="dest-title d-flex align-items-center gap-2">
+                        <img src="/assets/icons/mytrips/departure-time.svg" alt="" class="dest-icon" />
+                        <span>{{ 'CHAT_CONFIRMATION.DEPARTURE' | translate }}</span>
+                      </div>
+                      <span class="dest-date">{{ date(dep.departureDate) }}</span>
+                      <span class="dest-time"><span dir="ltr">{{ time(dep.departureDate) }}</span> ({{ dep.departureTerminalAirport.cityCode }})</span>
+                      <span class="dest-airport">{{ dep.departureTerminalAirport.airportName }}</span>
+                    </div>
+                    <div class="dest">
+                      <div class="dest-title d-flex align-items-center gap-2">
+                        <img src="/assets/icons/mytrips/arrival-time.svg" alt="" class="dest-icon" />
+                        <span>{{ 'CHAT_CONFIRMATION.ARRIVE' | translate }}</span>
+                      </div>
+                      <span class="dest-date">{{ date(arr.arrivalDate) }}</span>
+                      <span class="dest-time"><span dir="ltr">{{ time(arr.arrivalDate) }}</span> ({{ arr.arrivalTerminalAirport.cityCode }})</span>
+                      <span class="dest-airport">{{ arr.arrivalTerminalAirport.airportName }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            }
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Baggage -->
+    @if (baggages.length) {
+      <section class="confirmation-section mb-4">
+        <h3 class="section-title">
+          {{ 'CHAT_CONFIRMATION.BAGGAGE' | translate }}
+          <span class="section-caption">({{ 'CHAT_CONFIRMATION.PER_PERSON' | translate }})</span>
+        </h3>
+        <div class="info-box d-flex flex-column gap-2">
+          @for (baggage of baggages; track $index) {
+            <div class="baggage-row d-flex align-items-center gap-2">
+              <img src="/assets/icons/mytrips/weight.svg" alt="" class="baggage-icon" />
+              <span class="field-value">{{ baggage.baggage }}</span>
+              @if (baggage.deptCity && baggage.landCity) {
+                <span class="baggage-route" dir="ltr">{{ baggage.deptCity }} → {{ baggage.landCity }}</span>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Contact information -->
+    @if (leadPassenger) {
+      <section class="confirmation-section mb-4">
+        <h3 class="section-title">{{ 'CHAT_CONFIRMATION.CONTACT_INFO' | translate }}</h3>
+        <div class="info-box info-grid is-three">
+          <div class="info-item">
+            <span class="field-label">{{ 'CHAT_CONFIRMATION.PASSENGER_NAME' | translate }}</span>
+            <span class="field-value">{{ passengerName(leadPassenger) }}</span>
+          </div>
+          <div class="info-item">
+            <span class="field-label">{{ 'CHAT_CONFIRMATION.EMAIL' | translate }}</span>
+            <span class="field-value text-break">{{ confirmation.bookingEmail || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span>
+          </div>
+          <div class="info-item">
+            <span class="field-label">{{ 'CHAT_CONFIRMATION.PHONE' | translate }}</span>
+            <span class="field-value"><span dir="ltr">{{ leadPassenger.phoneNumber || ('CHAT_CONFIRMATION.NOT_AVAILABLE' | translate) }}</span></span>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Fare details -->
+    @if (totalFare; as fare) {
+      <section class="confirmation-section mb-4">
+        <h3 class="section-title">{{ 'CHAT_CONFIRMATION.FARE_DETAILS' | translate }}</h3>
+        <div class="info-box d-flex flex-column gap-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="fare-label">{{ 'CHAT_CONFIRMATION.FARE' | translate }}</span>
+            <span class="fare-value">{{ fare.fareAmount | exchange: 'value': fare.currencyCode | number: '1.0-2' }} <span class="currency">{{ fare.currencyCode | exchange: 'code' }}</span></span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="fare-label">{{ 'CHAT_CONFIRMATION.TAX' | translate }}</span>
+            <span class="fare-value">{{ fare.totalTaxes | exchange: 'value': fare.currencyCode | number: '1.0-2' }} <span class="currency">{{ fare.currencyCode | exchange: 'code' }}</span></span>
+          </div>
+          <div class="fare-total d-flex align-items-center justify-content-between pt-2">
+            <span class="fare-label">{{ 'CHAT_CONFIRMATION.TOTAL' | translate }}</span>
+            <span class="fare-total-value">{{ totalAmount | exchange: 'value': fare.currencyCode | number: '1.0-2' }} <span class="currency">{{ fare.currencyCode | exchange: 'code' }}</span></span>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Notice -->
+    <div class="confirmation-footer d-flex align-items-start gap-2">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5c6479" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="footer-icon" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span class="footer-text">{{ 'CHAT_CONFIRMATION.NOTICE' | translate }}</span>
+    </div>
+  </div>
+}

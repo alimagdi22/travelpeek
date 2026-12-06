@@ -1,0 +1,351 @@
+@use "../../../../../styles/variables" as vars;
+
+$ink: #0b1a30;
+$muted: #5c6479;
+$primary: #004ac6;
+$success: #12a150;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.confirmation-card {
+  background-color: #f3f7ff;
+  border: 1px solid rgba(0, 74, 198, 0.05);
+  border-radius: 16px;
+  font-family: vars.$font-family-base;
+  color: $ink;
+}
+
+// ── Header ──
+.confirmation-header {
+  .success-badge {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: $success;
+    box-shadow: 0 0 0 6px rgba(18, 161, 80, 0.12);
+  }
+
+  .header-title {
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 28px;
+    color: $ink;
+  }
+
+  .header-subtitle {
+    font-size: 13px;
+    line-height: 20px;
+    color: $muted;
+  }
+
+  .status-pill {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: rgba(18, 161, 80, 0.12);
+    color: #0b7a3b;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+
+// ── Shared pieces ──
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: $muted;
+  margin-bottom: 2px;
+}
+
+.field-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: $ink;
+  margin-bottom: 10px;
+
+  .section-caption {
+    font-size: 12px;
+    font-weight: 500;
+    color: $muted;
+  }
+}
+
+.info-box {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  box-shadow: 0 2px 8px rgba(11, 26, 48, 0.02);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 18px;
+
+  &.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .info-item {
+    min-width: 0;
+  }
+
+  @media (max-width: 768px) {
+    &,
+    &.is-three {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    &,
+    &.is-three {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// ── References ──
+.reference-box {
+  background-color: #ffffff;
+  border: 1px dashed rgba(0, 74, 198, 0.3);
+  border-radius: 12px;
+  padding: 14px 18px;
+  gap: 14px 40px;
+
+  .reference-value {
+    display: inline-block;
+    font-family: vars.$font-family-display;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: $primary;
+  }
+}
+
+// ── Flights ──
+.flight-box {
+  .airline-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid #eef2ff;
+    background-color: #ffffff;
+
+    &.is-fallback {
+      padding: 7px;
+      background-color: #f3f7ff;
+    }
+  }
+
+  .airline-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .airline-ref {
+    font-size: 12px;
+    color: $muted;
+  }
+}
+
+.path {
+  .path-end {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .path-time {
+    font-family: vars.$font-family-display;
+    font-size: 16px;
+    font-weight: 700;
+    color: $ink;
+    white-space: nowrap;
+  }
+
+  .path-code {
+    font-size: 12px;
+    font-weight: 600;
+    color: $muted;
+  }
+
+  .path-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .path-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $primary;
+  }
+
+  .path-dash {
+    flex: 1 1 auto;
+    min-width: 8px;
+    border-top: 1.5px dashed rgba(0, 74, 198, 0.35);
+  }
+
+  .path-duration {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: #e8f0ff;
+    color: $primary;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.stops-row {
+  .stops-pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: #fff4e0;
+    color: #a15c00;
+    font-size: 11px;
+    font-weight: 700;
+
+    &.is-direct {
+      background-color: rgba(18, 161, 80, 0.12);
+      color: #0b7a3b;
+    }
+  }
+
+  .stops-text {
+    font-size: 12px;
+    color: $muted;
+  }
+}
+
+.dest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eef2ff;
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr;
+  }
+
+  .dest {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .dest-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: $muted;
+    margin-bottom: 2px;
+  }
+
+  .dest-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dest-date {
+    font-size: 14px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .dest-time {
+    font-size: 12px;
+    color: $muted;
+  }
+
+  .dest-airport {
+    font-size: 13px;
+    font-weight: 500;
+    color: $ink;
+  }
+}
+
+// ── Baggage ──
+.baggage-row {
+  .baggage-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .baggage-route {
+    font-size: 12px;
+    color: $muted;
+  }
+}
+
+// ── Fare ──
+.fare-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: $muted;
+}
+
+.fare-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink;
+  white-space: nowrap;
+
+  .currency {
+    font-size: 12px;
+  }
+}
+
+.fare-total {
+  border-top: 1px solid #eef2ff;
+
+  .fare-total-value {
+    font-family: vars.$font-family-display;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    color: $primary;
+    white-space: nowrap;
+
+    .currency {
+      font-size: 16px;
+    }
+  }
+}
+
+// ── Footer ──
+.confirmation-footer {
+  .footer-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .footer-text {
+    font-size: 12px;
+    line-height: 18px;
+    color: $muted;
+  }
+}

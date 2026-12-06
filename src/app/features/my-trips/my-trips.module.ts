@@ -7,7 +7,8 @@ import { SmartAssistantSidebarComponent } from './components/smart-assistant-sid
 import { FlightStopsModalComponent } from './components/flight-stops-modal/flight-stops-modal.component';
 import { ContactFormComponent } from './components/contact-form/contact-form.component';
 import { PassengerFormComponent } from './components/passenger-form/passenger-form.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BookingConfirmationComponent } from './components/booking-confirmation/booking-confirmation.component';
+import { FormsModule,ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from '../../shared/shared.module';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input-gg';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
@@ -20,7 +21,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     SmartAssistantSidebarComponent,
     FlightStopsModalComponent,
     ContactFormComponent,
-    PassengerFormComponent
+    PassengerFormComponent,
+    BookingConfirmationComponent
   ],
   imports: [
     CommonModule,

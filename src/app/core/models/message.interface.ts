@@ -1,5 +1,5 @@
 import { SafeHtml } from '@angular/platform-browser';
-import { IAirItinerary } from "rp-travel-ui";
+import { confirmationModel, IAirItinerary } from "rp-travel-ui";
 
 export interface Message {
   sender: 'user' | 'system';
@@ -18,6 +18,8 @@ export interface Message {
   paymentImg?: string;
   paymentMethod?: string;
   gateways?: any[];
+  isConfirmation?: boolean;
+  confirmation?: confirmationModel;
   isAnimating?: boolean;
   showContactForm?: boolean;
   showPassengerForm?: boolean;
