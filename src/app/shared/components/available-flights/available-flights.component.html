@@ -276,9 +276,11 @@
             <span class="refundability" [ngClass]="itinerary.isRefundable ? 'text-success':'text-danger'">{{ itinerary.isRefundable ? ('FLIGHTS.REFUNDABLE' | translate) : ('FLIGHTS.NON_REFUNDABLE' | translate) }}</span>
             <span class="cancel-policy" (click)="policyTriggered.emit(itinerary)">{{ 'FLIGHTS.CANCEL_POLICY' | translate }}</span>
           </div>
-          <button class="btn btn-select-flight font-semibold" (click)="selectFlight(itinerary)">
-            {{ 'FLIGHTS.SELECT' | translate }}
-          </button>
+          @if (showSelectButton) {
+            <button class="btn btn-select-flight font-semibold" (click)="selectFlight(itinerary)">
+              {{ 'FLIGHTS.SELECT' | translate }}
+            </button>
+          }
         </div>
       </div>
 

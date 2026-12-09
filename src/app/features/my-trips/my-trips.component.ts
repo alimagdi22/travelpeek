@@ -279,7 +279,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
     this.subscription.add(
       this.flightResultService.notify.subscribe(() => {
         if (this.messages.length > 0) {
-          const flightMsg = [...this.messages].reverse().find(m => m.sender === 'system' && m.itineraries);
+          const flightMsg = [...this.messages].reverse().find(m => m.sender === 'system' && m.itineraries && !m.isHistoryResult);
           if (flightMsg) {
             flightMsg.itineraries = this.getFilteredItineraries();
           }
@@ -820,13 +820,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
         const response = this.flightResultService.conversationResponse;
 
         if (!error && response && response.success && response.data && response.data.items) {
-          const rawMessages: Message[] = response.data.items.map((msgItem: any) => ({
-            sender: (msgItem.role === 'User' ? 'user' : 'system') as 'user' | 'system',
-            text: this.localizeChatDisplayText(
-              msgItem.role === 'User' ? msgItem.content : this.formatAiMessageText(msgItem.content),
-            ),
-            timestamp: new Date(msgItem.createdAt)
-          }));
+          const rawMessages = this.buildHistoryMessages(response.data.items);
           const deduplicated: Message[] = [];
           for (const msg of rawMessages) {
             const prev = deduplicated[deduplicated.length - 1];
@@ -851,6 +845,56 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
         }
       }
     }, 200);
+  }
+
+  /**
+   * Converts stored conversation items into chat messages. Consecutive
+   * "flight-result-<n>" items are grouped into a single read-only flight card message.
+   */
+  private buildHistoryMessages(items: any[]): Message[] {
+    const result: Message[] = [];
+    let pendingResults: { index: number; itinerary: any }[] = [];
+    let pendingTimestamp: Date | null = null;
+
+    const flushResults = () => {
+      if (!pendingResults.length) return;
+      pendingResults.sort((a, b) => a.index - b.index);
+      result.push({
+        sender: 'system',
+        text: '',
+        timestamp: pendingTimestamp || new Date(),
+        itineraries: pendingResults.map((r) => r.itinerary),
+        isHistoryResult: true,
+      });
+      pendingResults = [];
+      pendingTimestamp = null;
+    };
+
+    for (const msgItem of items || []) {
+      const isUser = msgItem.role === 'User';
+      if (!isUser) {
+        const parsed = SharedService.parseFlightResultContent(msgItem.content);
+        if (parsed) {
+          pendingResults.push(parsed);
+          pendingTimestamp = pendingTimestamp || new Date(msgItem.createdAt);
+          continue;
+        }
+        if (SharedService.isFlightResultContent(msgItem.content)) {
+          // Tagged as a flight result but unreadable; never show raw payload text.
+          continue;
+        }
+      }
+      flushResults();
+      result.push({
+        sender: isUser ? 'user' : 'system',
+        text: this.localizeChatDisplayText(
+          isUser ? msgItem.content : this.formatAiMessageText(msgItem.content),
+        ),
+        timestamp: new Date(msgItem.createdAt),
+      });
+    }
+    flushResults();
+    return result;
   }
 
   retryConversationLoad() {
@@ -1588,7 +1632,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
         )[0] || this.findRecommendedFlightFromAi(response, responseAi),
       });
       this.messages.forEach(m => {
-        if (m.sender === 'system') {
+        if (m.sender === 'system' && !m.isHistoryResult) {
           m.itineraries = undefined;
           m.recommendedItineraries = undefined;
         }
@@ -2854,7 +2898,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
   }
 
   get hasFlightResults(): boolean {
-    const hasMsgWithItineraries = this.messages.some(m => m.sender === 'system' && m.itineraries !== undefined && m.itineraries !== null);
+    const hasMsgWithItineraries = this.messages.some(m => m.sender === 'system' && m.itineraries !== undefined && m.itineraries !== null && !m.isHistoryResult);
     return !!(
       hasMsgWithItineraries &&
       this.flightResultService.ResultFound &&
@@ -3193,7 +3237,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
       setTimeout(() => {
         const filtered = this.getFilteredItineraries();
         this.messages.forEach(msg => {
-          if (msg.sender === 'system' && msg.itineraries !== undefined) {
+          if (msg.sender === 'system' && msg.itineraries !== undefined && !msg.isHistoryResult) {
             msg.itineraries = filtered;
           }
         });

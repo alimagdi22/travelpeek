@@ -13,6 +13,7 @@ import { formatFlightDateTime, localizeBaggageWeight, localizeCabinClass } from 
 })
 export class AvailableFlightsComponent {
   @Input() itineraries: IAirItinerary[] = [];
+  @Input() showSelectButton = true;
   @Output() stopsTriggered = new EventEmitter<{ itinerary: IAirItinerary; index: number; isButtonShowed?: boolean }>();
   @Output() policyTriggered = new EventEmitter<IAirItinerary>();
   flightResultService = inject(FlightResultService);
