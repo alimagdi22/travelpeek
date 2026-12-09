@@ -12,7 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { LanguageService, AppLanguage } from '../../core/services/language.service';
 import { CURRENCY_DEFAULT } from '../../core/constants/default-currency';
-import { buildPreviewConfirmation } from './components/booking-confirmation/booking-confirmation.mock';
+import { PaymentEventsService } from '../../core/services/payment-events.service';
 import { SmartAssistantSidebarComponent } from'./components/smart-assistant-sidebar/smart-assistant-sidebar.component';
 @Component({
   selector: 'app-my-trips',
@@ -62,6 +62,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
   private homePageService = inject(HomePageService);
+  private paymentEvents = inject(PaymentEventsService);
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   private subscription = new Subscription();
@@ -893,6 +894,7 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
       };
       this.sharedService.clearSelectedGateway();
     }
+    this.paymentEvents.reset();
   }
 
   startNewChat() {
@@ -2514,17 +2516,6 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
           paymentCurrency: currency,
           gateways,
         });
-        // PREVIEW ONLY: shows the confirmation card right after the payment card with sample data.
-        // To be replaced by the real trigger (SignalR / WebSocket) once payment is confirmed.
-        // Queued locally (not through sharedService.addMessage) so the sample is never saved to the conversation.
-        this.systemAnimationQueue.push({
-          sender: 'system',
-          text: '',
-          timestamp: new Date(),
-          isConfirmation: true,
-          confirmation: buildPreviewConfirmation(this.selectedItinerary),
-        });
-        this.processNextSystemAnimation();
         this.scrollToBottom();
       },
       error: (err) => {

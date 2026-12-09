@@ -79,14 +79,14 @@
   <!-- Complete Payment Button -->
   <button
     class="btn btn-complete-payment w-100 font-semibold mb-4 d-flex align-items-center justify-content-center gap-2"
-    [disabled]="saveBookingLoader || payLaterSuccess === true"
+    [disabled]="payButtonDisabled"
     (click)="completePayment()"
   >
-    @if (saveBookingLoader) {
+    @if (saveBookingLoader || checkoutState === 'verifying') {
       <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-      {{ 'FLIGHTS.PROCESSING' | translate }}
+      {{ (saveBookingLoader ? 'FLIGHTS.PROCESSING' : payButtonLabelKey) | translate }}
     } @else {
-      {{ 'FLIGHTS.COMPLETE_PAYMENT' | translate }}
+      {{ payButtonLabelKey | translate }}
     }
   </button>
 

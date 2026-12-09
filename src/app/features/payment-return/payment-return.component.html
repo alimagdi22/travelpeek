@@ -1,0 +1,68 @@
+<main class="payment-return" [attr.dir]="dir">
+  <section class="payment-return__card" aria-live="polite">
+    @switch (state) {
+      @case ('sending') {
+        <div class="payment-return__spinner" role="status" aria-hidden="true"></div>
+        <h1 class="payment-return__title">{{ 'PAYMENT_RETURN.SENDING_TITLE' | translate }}</h1>
+        <p class="payment-return__text">{{ 'PAYMENT_RETURN.SENDING_TEXT' | translate }}</p>
+      }
+      @case ('done') {
+        <div class="payment-return__icon payment-return__icon--ok" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h1 class="payment-return__title">{{ 'PAYMENT_RETURN.DONE_TITLE' | translate }}</h1>
+        <p class="payment-return__text">{{ 'PAYMENT_RETURN.DONE_TEXT' | translate: { hg: hg } }}</p>
+        @if (closeFailed) {
+          <p class="payment-return__hint">{{ 'PAYMENT_RETURN.CLOSE_MANUAL' | translate }}</p>
+          <div class="payment-return__actions">
+            <button type="button" class="payment-return__btn payment-return__btn--primary" (click)="closeNow()">
+              {{ 'PAYMENT_RETURN.CLOSE_TAB' | translate }}
+            </button>
+            <button type="button" class="payment-return__btn" (click)="backToChat()">
+              {{ 'PAYMENT_RETURN.BACK_TO_CHAT' | translate }}
+            </button>
+          </div>
+        } @else {
+          <p class="payment-return__hint">{{ 'PAYMENT_RETURN.COUNTDOWN' | translate: { n: countdown } }}</p>
+        }
+      }
+      @case ('error') {
+        <div class="payment-return__icon payment-return__icon--warn" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h1 class="payment-return__title">{{ 'PAYMENT_RETURN.ERROR_TITLE' | translate }}</h1>
+        <p class="payment-return__text">{{ 'PAYMENT_RETURN.ERROR_TEXT' | translate: { hg: hg } }}</p>
+        <div class="payment-return__actions">
+          <button type="button" class="payment-return__btn payment-return__btn--primary" (click)="closeNow()">
+            {{ 'PAYMENT_RETURN.CLOSE_TAB' | translate }}
+          </button>
+          <button type="button" class="payment-return__btn" (click)="backToChat()">
+            {{ 'PAYMENT_RETURN.BACK_TO_CHAT' | translate }}
+          </button>
+        </div>
+      }
+      @case ('missing') {
+        <div class="payment-return__icon payment-return__icon--warn" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h1 class="payment-return__title">{{ 'PAYMENT_RETURN.MISSING_TITLE' | translate }}</h1>
+        <p class="payment-return__text">{{ 'PAYMENT_RETURN.MISSING_TEXT' | translate }}</p>
+        <div class="payment-return__actions">
+          <button type="button" class="payment-return__btn payment-return__btn--primary" (click)="backToChat()">
+            {{ 'PAYMENT_RETURN.BACK_TO_CHAT' | translate }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+</main>

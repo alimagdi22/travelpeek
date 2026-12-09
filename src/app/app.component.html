@@ -1,8 +1,10 @@
-@if(!isMyTrips){
+@if(!isMyTrips && !isPaymentReturn){
   <app-header></app-header>
 }
 <router-outlet></router-outlet>
-<app-footer></app-footer>
+@if(!isPaymentReturn){
+  <app-footer></app-footer>
+}
 
 @if (authService.isLoading) {
   <div class="global-overlay-loader d-flex flex-column align-items-center justify-content-center">

@@ -20,6 +20,8 @@ export let envRP = {
   backOffice: 'https://backofficeapi.travelpeek.com',
   FlightTop: 'https://flightsearch.travelpeek.com',
   staticPages: 'https://cms.travelpeek.com',
+  // PaymentEvents service (Subscribe + SignalR hub) used by the in-chat checkout
+  paymentEvents: 'http://154.41.209.41:8371',
   offers: {
     getAll: 'http://41.215.243.36:7893/api/GetAllOffersAPI?POS=',
     getByID: 'http://41.215.243.36:7893/api/GetOfferByIdAPI?OfferId=',

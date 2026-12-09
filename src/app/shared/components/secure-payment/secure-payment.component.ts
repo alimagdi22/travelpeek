@@ -3,6 +3,7 @@ import { SharedService } from '../../shared.service';
 import { FlightCheckoutApiService, FlightCheckoutService, FlightResultService, HomePageService, IAirItinerary } from 'rp-travel-ui';
 import { Subscription } from 'rxjs';
 import { toSelectedCurrency } from '../../utils/currency-exchange.util';
+import { PaymentEventsService } from '../../../core/services/payment-events.service';
 
 @Component({
   selector: 'app-secure-payment',
@@ -23,6 +24,7 @@ export class SecurePaymentComponent implements OnInit, OnChanges, OnDestroy {
   flightCheckoutServiceApi = inject(FlightCheckoutApiService);
   flightResultService = inject(FlightResultService);
   homePageService = inject(HomePageService);
+  paymentEvents = inject(PaymentEventsService);
 
   private paymentLinkFailureSubscription!: Subscription;
 
@@ -157,6 +159,30 @@ export class SecurePaymentComponent implements OnInit, OnChanges, OnDestroy {
     return this.flightCheckoutService.saveBookingLoadeer || this.flightCheckoutService.payLaterLoader;
   }
 
+  /** In-chat checkout state (PaymentEvents flow). */
+  get checkoutState() {
+    return this.paymentEvents.state;
+  }
+
+  get payButtonDisabled(): boolean {
+    return this.saveBookingLoader || this.payLaterSuccess === true || this.paymentEvents.isLocked;
+  }
+
+  get payButtonLabelKey(): string {
+    switch (this.checkoutState) {
+      case 'waiting':
+        return 'CHAT_CHECKOUT.BTN_WAITING';
+      case 'verifying':
+        return 'CHAT_CHECKOUT.BTN_VERIFYING';
+      case 'confirmed':
+        return 'CHAT_CHECKOUT.BTN_DONE';
+      case 'failed':
+        return 'CHAT_CHECKOUT.BTN_RETRY';
+      default:
+        return 'FLIGHTS.COMPLETE_PAYMENT';
+    }
+  }
+
   completePayment() {
     if (!this.selectedGateway) return;
 
@@ -200,21 +226,17 @@ export class SecurePaymentComponent implements OnInit, OnChanges, OnDestroy {
         }
       }, 200);
     } else {
-      this.flightCheckoutService.newPaymentSaveBooking(
+      // In-chat checkout: the library opens the gateway in a new tab and the
+      // PaymentEvents hub tells this chat when it is done (see PaymentEventsService).
+      this.flightResultService.loading = false;
+      void this.paymentEvents.startCheckout({
+        gateway: this.selectedGateway,
         currency,
         type,
         pcc,
         brandId,
-        this.selectedGateway,
-        '' // payToken
-      );
-
-      const checkInterval = setInterval(() => {
-        if (!this.flightCheckoutService.saveBookingLoadeer) {
-          clearInterval(checkInterval);
-          this.flightResultService.loading = false;
-        }
-      }, 200);
+        payToken: '',
+      });
     }
   }
 }

@@ -31,6 +31,8 @@ export class AppComponent implements OnInit {
   profileService = inject(UserProfileService);
   ngZone = inject(NgZone);
   isMyTrips = false;
+  /** /paymentresult is the bare "return to the chat" page of the payment tab: no header, no footer. */
+  isPaymentReturn = false;
 
   constructor() {
     afterNextRender(() => {
@@ -112,12 +114,14 @@ export class AppComponent implements OnInit {
     this.environmentService.envConfiguration(envRP);
 
     this.isMyTrips = this.router.url.includes('my-trips');
+    this.isPaymentReturn = this.router.url.includes('paymentresult');
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd)
     ).subscribe((e: NavigationEnd) => {
       console.log('hello');
 
       this.isMyTrips = e.urlAfterRedirects.includes('my-trips');
+      this.isPaymentReturn = e.urlAfterRedirects.includes('paymentresult');
       console.log('hello',this.isMyTrips);
     });
 

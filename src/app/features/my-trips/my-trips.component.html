@@ -131,6 +131,10 @@
                     [gateways]="msg.gateways || []"
                   ></app-secure-payment>
                 </div>
+              } @else if (msg.isConfirmation) {
+                <div class="w-100 p-1 rounded-4">
+                  <app-booking-confirmation [confirmation]="msg.confirmation || null"></app-booking-confirmation>
+                </div>
               }  @else {
                 @if (msg.text || msg.showContactForm || msg.showPassengerForm) {
                   <div class="system-text-bubble p-3 px-4 rounded-4 shadow-sm w-100" [class.animating]="msg.isAnimating">

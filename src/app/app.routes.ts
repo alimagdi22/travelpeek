@@ -60,11 +60,10 @@ export const routes: Routes = [
     },
   },
   {
+    // Gateway return URL of the in-chat checkout: forwards the parameters to PayHook and closes the tab.
     path: 'paymentresult',
     loadChildren: () =>
-      import('./features/flights/flight-confirmation/flight-confirmation.module').then(
-        (m) => m.FlightConfirmationModule,
-      ),
+      import('./features/payment-return/payment-return.module').then((m) => m.PaymentReturnModule),
     data: {
       seo: SEO_METADATA['paymentResult'],
     },
