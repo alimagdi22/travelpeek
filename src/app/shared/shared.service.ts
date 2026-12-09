@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, concat, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { currencyModel, HomePageService } from 'rp-travel-ui';
 
 @Injectable({
@@ -210,55 +211,112 @@ export class SharedService {
     this.messageSubject.next(message);
 
     if (this.conversationId) {
+      const conversationId = this.conversationId;
       const role = message.sender === 'user' ? 'User' : 'Assistant';
-      let content = message.text || '';
+      const content: string = message.text || '';
 
-      if (message.itineraries && message.itineraries.length > 0) {
-        const flightLines = message.itineraries.slice(0, 5).map((itin: any, index: number) => {
-          const airline = itin?.allJourney?.flights?.[0]?.flightDTO?.[0]?.flightAirline?.airlineName || 'Airline';
-          const outbound = itin?.allJourney?.flights?.[0];
-          const returnFlight = itin?.allJourney?.flights?.[1];
-          const price = itin?.itinTotalFare?.amount ?? 0;
-          const currency = itin?.itinTotalFare?.currencyCode ?? '';
-
-          let outboundDesc = '';
-          if (outbound) {
-            const deptCode = outbound?.flightDTO?.[0]?.departureTerminalAirport?.airportCode || '';
-            const segs = outbound?.flightDTO || [];
-            const arrCode = segs.length > 0 ? (segs[segs.length - 1]?.arrivalTerminalAirport?.airportCode || '') : '';
-            const deptDateStr = outbound?.flightDTO?.[0]?.departureDate || '';
-            const arrDateStr = segs.length > 0 ? (segs[segs.length - 1]?.arrivalDate || '') : '';
-            const deptTime = this.formatDateTime(deptDateStr);
-            const arrTime = this.formatDateTime(arrDateStr);
-            outboundDesc = `Outbound: ${deptCode} to ${arrCode} (${deptTime} - ${arrTime})`;
-          }
-
-          let returnDesc = '';
-          if (returnFlight) {
-            const deptCode = returnFlight?.flightDTO?.[0]?.departureTerminalAirport?.airportCode || '';
-            const segs = returnFlight?.flightDTO || [];
-            const arrCode = segs.length > 0 ? (segs[segs.length - 1]?.arrivalTerminalAirport?.airportCode || '') : '';
-            const deptDateStr = returnFlight?.flightDTO?.[0]?.departureDate || '';
-            const arrDateStr = segs.length > 0 ? (segs[segs.length - 1]?.arrivalDate || '') : '';
-            const deptTime = this.formatDateTime(deptDateStr);
-            const arrTime = this.formatDateTime(arrDateStr);
-            returnDesc = `, Return: ${deptCode} to ${arrCode} (${deptTime} - ${arrTime})`;
-          }
-
-          return `${index + 1}. ${airline} - ${price} ${currency} (${outboundDesc}${returnDesc})`;
-        });
-
-        if (content) {
-          content += '\n\nAvailable Flights:\n' + flightLines.join('\n');
-        } else {
-          content = 'Available Flights:\n' + flightLines.join('\n');
-        }
+      const requests: Observable<any>[] = [];
+      if (content.trim()) {
+        requests.push(this.saveMessage(conversationId, role, content));
       }
 
-      this.saveMessage(this.conversationId, role, content).subscribe({
-        error: (err) => console.error('Error saving message in addMessage:', err)
-      });
+      // Flight results are too large for a single message, so each of the first
+      // flights is stored as its own message tagged "flight-result-<n>".
+      if (message.itineraries && message.itineraries.length > 0) {
+        message.itineraries
+          .slice(0, SharedService.MAX_HISTORY_FLIGHT_RESULTS)
+          .forEach((itin: any, index: number) => {
+            requests.push(
+              this.saveMessage(conversationId, role, this.buildFlightResultContent(itin, index + 1)),
+            );
+          });
+      }
+
+      if (requests.length) {
+        concat(
+          ...requests.map((req) =>
+            req.pipe(
+              catchError((err) => {
+                console.error('Error saving message in addMessage:', err);
+                return of(null);
+              }),
+            ),
+          ),
+        ).subscribe();
+      }
     }
+  }
+
+  static readonly FLIGHT_RESULT_TAG_PREFIX = 'flight-result-';
+  static readonly MAX_HISTORY_FLIGHT_RESULTS = 5;
+
+  /** Builds the stored content for one flight result: "flight-result-<n>\n<json>". */
+  buildFlightResultContent(itinerary: any, index: number): string {
+    return `${SharedService.FLIGHT_RESULT_TAG_PREFIX}${index}\n${JSON.stringify(
+      this.toHistoryItinerary(itinerary),
+    )}`;
+  }
+
+  static isFlightResultContent(content: string): boolean {
+    return /^\s*flight-result-\d+/i.test(content || '');
+  }
+
+  /** Parses a stored "flight-result-<n>" message back into its index and itinerary. */
+  static parseFlightResultContent(content: string): { index: number; itinerary: any } | null {
+    if (!content) return null;
+    const match = String(content).match(/^\s*flight-result-(\d+)\s*\r?\n([\s\S]*)$/i);
+    if (!match) return null;
+    try {
+      const itinerary = JSON.parse(match[2]);
+      if (!itinerary || typeof itinerary !== 'object' || !itinerary.allJourney) return null;
+      return { index: Number(match[1]), itinerary };
+    } catch {
+      return null;
+    }
+  }
+
+  /** Keeps only the itinerary fields the flight card and stops modal render. */
+  private toHistoryItinerary(itin: any): any {
+    const pickAirport = (a: any) =>
+      a
+        ? { airportCode: a.airportCode, airportName: a.airportName, cityName: a.cityName, terminal: a.terminal }
+        : undefined;
+    const pickAirline = (a: any) =>
+      a ? { airlineCode: a.airlineCode, airlineName: a.airlineName, airlineLogo: a.airlineLogo } : undefined;
+
+    const flights = (itin?.allJourney?.flights || []).map((flight: any) => ({
+      stopsNum: flight?.stopsNum,
+      elapsedTime: flight?.elapsedTime,
+      flightAirline: pickAirline(flight?.flightAirline),
+      flightDTO: (flight?.flightDTO || []).map((seg: any) => ({
+        departureDate: seg?.departureDate,
+        arrivalDate: seg?.arrivalDate,
+        departureTerminalAirport: pickAirport(seg?.departureTerminalAirport),
+        arrivalTerminalAirport: pickAirport(seg?.arrivalTerminalAirport),
+        flightAirline: pickAirline(seg?.flightAirline),
+        operatedAirline: pickAirline(seg?.operatedAirline),
+        flightInfo: seg?.flightInfo
+          ? { flightNumber: seg.flightInfo.flightNumber, cabinClass: seg.flightInfo.cabinClass }
+          : undefined,
+        segmentDetails:
+          seg?.segmentDetails?.baggage !== undefined ? { baggage: seg.segmentDetails.baggage } : undefined,
+      })),
+    }));
+
+    return {
+      sequenceNum: itin?.sequenceNum,
+      pKey: itin?.pKey,
+      pcc: itin?.pcc,
+      isRefundable: itin?.isRefundable,
+      cabinClass: itin?.cabinClass,
+      itinTotalFare: itin?.itinTotalFare
+        ? { amount: itin.itinTotalFare.amount, currencyCode: itin.itinTotalFare.currencyCode }
+        : undefined,
+      baggageInformation: Array.isArray(itin?.baggageInformation)
+        ? itin.baggageInformation.slice(0, 1).map((b: any) => ({ baggage: b?.baggage }))
+        : undefined,
+      allJourney: { flights },
+    };
   }
 
   private toggleMobileHistorySubject = new Subject<boolean>();

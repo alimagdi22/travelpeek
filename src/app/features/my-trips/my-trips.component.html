@@ -181,7 +181,8 @@
                   <div class="system-bubble p-1 rounded-4 w-100">
                     <app-available-flights
                       [itineraries]="msg.itineraries"
-                      (stopsTriggered)="openStopsModal($event.itinerary, $event.index, true)"
+                      [showSelectButton]="!msg.isHistoryResult"
+                      (stopsTriggered)="openStopsModal($event.itinerary, $event.index, !msg.isHistoryResult)"
                       (policyTriggered)="openCancelPolicy($event)"
                     ></app-available-flights>
                   </div>

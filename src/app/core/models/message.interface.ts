@@ -39,6 +39,8 @@ export interface Message {
   showEnterNamesManually?: boolean;
   manualEntryExtra?: string;
   actionsDisabled?: boolean;
+  /** Flight cards restored from search history; display only, no selection. */
+  isHistoryResult?: boolean;
 }
 
 
