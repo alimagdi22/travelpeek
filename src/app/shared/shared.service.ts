@@ -232,6 +232,14 @@ export class SharedService {
           });
       }
 
+      // The booking confirmation is stored as one tagged message so history can
+      // restore the confirmation card.
+      if (message.isConfirmation && message.confirmation) {
+        requests.push(
+          this.saveMessage(conversationId, role, this.buildConfirmationContent(message.confirmation)),
+        );
+      }
+
       if (requests.length) {
         concat(
           ...requests.map((req) =>
@@ -273,6 +281,106 @@ export class SharedService {
     } catch {
       return null;
     }
+  }
+
+  static readonly BOOKING_CONFIRMATION_TAG = 'booking-confirmation';
+
+  /** Builds the stored content for a booking confirmation: "booking-confirmation\n<json>". */
+  buildConfirmationContent(confirmation: any): string {
+    return `${SharedService.BOOKING_CONFIRMATION_TAG}\n${JSON.stringify(
+      this.toHistoryConfirmation(confirmation),
+    )}`;
+  }
+
+  static isConfirmationContent(content: string): boolean {
+    return /^\s*booking-confirmation\b/i.test(content || '');
+  }
+
+  /** Parses a stored "booking-confirmation" message back into the confirmation payload. */
+  static parseConfirmationContent(content: string): any | null {
+    if (!content) return null;
+    const match = String(content).match(/^\s*booking-confirmation\s*\r?\n([\s\S]*)$/i);
+    if (!match) return null;
+    try {
+      const confirmation = JSON.parse(match[1]);
+      if (!confirmation || typeof confirmation !== 'object' || !Array.isArray(confirmation.airItineraries)) {
+        return null;
+      }
+      return confirmation;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Keeps only the confirmation fields the chat confirmation card renders. */
+  private toHistoryConfirmation(data: any): any {
+    const pickAirport = (a: any) =>
+      a
+        ? { airportCode: a.airportCode, airportName: a.airportName, cityName: a.cityName, cityCode: a.cityCode }
+        : undefined;
+    const pickAirline = (a: any) =>
+      a ? { airlineCode: a.airlineCode, airlineName: a.airlineName, airlineLogo: a.airlineLogo } : undefined;
+
+    const airItineraries = (data?.airItineraries || []).slice(0, 1).map((itin: any) => ({
+      sequenceNum: itin?.sequenceNum,
+      cabinClass: itin?.cabinClass,
+      flightType: itin?.flightType,
+      isRefundable: itin?.isRefundable,
+      itinTotalFare: itin?.itinTotalFare
+        ? {
+            amount: itin.itinTotalFare.amount,
+            fareAmount: itin.itinTotalFare.fareAmount,
+            totalTaxes: itin.itinTotalFare.totalTaxes,
+            currencyCode: itin.itinTotalFare.currencyCode,
+          }
+        : undefined,
+      baggageInformation: Array.isArray(itin?.baggageInformation)
+        ? itin.baggageInformation.map((b: any) => ({
+            baggage: b?.baggage,
+            deptCity: b?.deptCity,
+            landCity: b?.landCity,
+          }))
+        : null,
+      allJourney: {
+        flights: (itin?.allJourney?.flights || []).map((flight: any) => ({
+          stopsNum: flight?.stopsNum,
+          elapsedTime: flight?.elapsedTime,
+          flightAirline: pickAirline(flight?.flightAirline),
+          flightDTO: (flight?.flightDTO || []).map((seg: any) => ({
+            departureDate: seg?.departureDate,
+            arrivalDate: seg?.arrivalDate,
+            transitTime: seg?.transitTime,
+            supplierRefID: seg?.supplierRefID,
+            departureTerminalAirport: pickAirport(seg?.departureTerminalAirport),
+            arrivalTerminalAirport: pickAirport(seg?.arrivalTerminalAirport),
+            flightAirline: pickAirline(seg?.flightAirline),
+            flightInfo: seg?.flightInfo
+              ? { flightNumber: seg.flightInfo.flightNumber, cabinClass: seg.flightInfo.cabinClass }
+              : undefined,
+          })),
+        })),
+      },
+    }));
+
+    return {
+      hgNumber: data?.hgNumber,
+      pnr: data?.pnr,
+      status: data?.status,
+      bookingEmail: data?.bookingEmail,
+      userCurrencyCode: data?.userCurrencyCode,
+      additionalServicesAmount: data?.additionalServicesAmount ?? 0,
+      additionalServicesCurrency: data?.additionalServicesCurrency,
+      passengersDetails: (data?.passengersDetails || []).map((p: any) => ({
+        title: p?.title,
+        firstName: p?.firstName,
+        lastName: p?.lastName,
+        passengerType: p?.passengerType,
+        passportNumber: p?.passportNumber,
+        ticketNumber: p?.ticketNumber,
+        phoneNumber: p?.phoneNumber,
+      })),
+      airItineraries,
+    };
   }
 
   /** Keeps only the itinerary fields the flight card and stops modal render. */

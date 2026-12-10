@@ -851,7 +851,8 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
 
   /**
    * Converts stored conversation items into chat messages. Consecutive
-   * "flight-result-<n>" items are grouped into a single read-only flight card message.
+   * "flight-result-<n>" items are grouped into a single read-only flight card message,
+   * and a "booking-confirmation" item becomes a confirmation card message.
    */
   private buildHistoryMessages(items: any[]): Message[] {
     const result: Message[] = [];
@@ -875,6 +876,23 @@ export class MyTripsComponent implements OnInit, AfterViewChecked, OnDestroy, Do
     for (const msgItem of items || []) {
       const isUser = msgItem.role === 'User';
       if (!isUser) {
+        const confirmation = SharedService.parseConfirmationContent(msgItem.content);
+        if (confirmation) {
+          flushResults();
+          result.push({
+            sender: 'system',
+            text: '',
+            timestamp: new Date(msgItem.createdAt),
+            isConfirmation: true,
+            confirmation,
+            isHistoryResult: true,
+          });
+          continue;
+        }
+        if (SharedService.isConfirmationContent(msgItem.content)) {
+          // Tagged as a confirmation but unreadable; never show raw payload text.
+          continue;
+        }
         const parsed = SharedService.parseFlightResultContent(msgItem.content);
         if (parsed) {
           pendingResults.push(parsed);

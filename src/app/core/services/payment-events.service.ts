@@ -70,6 +70,11 @@ class TabClosedError extends Error {
   }
 }
 const EVENT_TIMEOUT_MS = 15 * 60 * 1000;
+/** Reconnect back-off; after the list is exhausted keep trying at the last value for the whole payment window. */
+const RECONNECT_DELAYS_MS = [0, 2000, 5000, 10000, 15000];
+const RECONNECT_WINDOW_MS = EVENT_TIMEOUT_MS + 60 * 1000;
+/** Ask Subscribe for a new hub token this long before the cached one expires. */
+const TOKEN_RENEW_MARGIN_MS = 15 * 1000;
 const UNCONFIRMED_RETRY_DELAY_MS = 5000;
 const UNCONFIRMED_RETRIES = 3;
 
@@ -95,6 +100,14 @@ export class PaymentEventsService {
   private processingEvent = false;
   private readonly handledEventIds = new Set<string>();
   private eventTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
+  private restartTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Hub token from Subscribe, reused until shortly before it expires (see subscribe()). */
+  private hubToken: { token: string; expiresAt: number; pending: Promise<string> | null } = {
+    token: '',
+    expiresAt: 0,
+    pending: null,
+  };
+  private restartAttempt = 0;
   private lastSaidKey = '';
 
   constructor() {
@@ -263,6 +276,12 @@ export class PaymentEventsService {
   /** Clears everything (new chat / new booking). */
   reset(): void {
     this.clearTimers();
+    if (this.restartTimer) {
+      clearTimeout(this.restartTimer);
+      this.restartTimer = null;
+    }
+    this.restartAttempt = 0;
+    this.hubToken = { token: '', expiresAt: 0, pending: null };
     const conn = this.connection;
     this.connection = null;
     if (conn) {
@@ -325,7 +344,33 @@ export class PaymentEventsService {
 
   // ── Step 3: Subscribe + hub ───────────────────────────────────────────────────
 
-  private async subscribe(): Promise<string> {
+  /**
+   * accessTokenFactory for the hub. SignalR calls it several times while connecting (negotiate,
+   * each transport it tries, negotiate again after a transport fails). Every call must return the
+   * SAME token: the hub binds the connection to the token's claims, and two tokens issued one
+   * second apart differ in iat/exp, which makes ASP.NET drop the connection with
+   * "The user associated with this connection changed". So Subscribe is only called when there
+   * is no token, the cached one is about to expire, or a call is already in flight.
+   */
+  private subscribe(): Promise<string> {
+    const cached = this.hubToken;
+    if (cached.pending) return cached.pending;
+    if (cached.token && Date.now() < cached.expiresAt - TOKEN_RENEW_MARGIN_MS) {
+      return Promise.resolve(cached.token);
+    }
+    cached.pending = this.fetchHubToken()
+      .then((result) => {
+        this.hubToken = { token: result.token, expiresAt: result.expiresAt, pending: null };
+        return result.token;
+      })
+      .catch((err) => {
+        this.hubToken = { token: '', expiresAt: 0, pending: null };
+        throw err;
+      });
+    return cached.pending;
+  }
+
+  private async fetchHubToken(): Promise<{ token: string; expiresAt: number }> {
     const res = await fetch(`${this.baseUrl}/api/PayEvents/Subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -342,7 +387,9 @@ export class PaymentEventsService {
     if (!token || typeof token !== 'string') {
       throw new Error('Subscribe returned no hub token');
     }
-    return token;
+    const expiresIn = Number(body?.expiresIn);
+    const expiresAt = Date.now() + (Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : 120) * 1000;
+    return { token, expiresAt };
   }
 
   private async ensureSubscribed(): Promise<void> {
@@ -352,7 +399,17 @@ export class PaymentEventsService {
           accessTokenFactory: () => this.subscribe(),
           withCredentials: false,
         })
-        .withAutomaticReconnect([0, 2000, 5000, 10000, 20000, 30000])
+        // The hub token lives 120 s and WebSockets are blocked in front of the service, so the
+        // browser ends up on SSE / long polling where every request is re-authenticated. When the
+        // token is renewed, ASP.NET rejects the connection ("The user associated with this connection
+        // changed") and SignalR reconnects with a fresh negotiate. Keep reconnecting for the whole
+        // payment window instead of giving up after a few attempts.
+        .withAutomaticReconnect({
+          nextRetryDelayInMilliseconds: (ctx) =>
+            ctx.elapsedMilliseconds > RECONNECT_WINDOW_MS
+              ? null
+              : RECONNECT_DELAYS_MS[Math.min(ctx.previousRetryCount, RECONNECT_DELAYS_MS.length - 1)],
+        })
         .configureLogging(signalR.LogLevel.Warning)
         .build();
 
@@ -363,7 +420,9 @@ export class PaymentEventsService {
       this.connection.on('PaymentStateChanged', (payload: unknown) =>
         this.zone.run(() => this.onStateChanged(payload)),
       );
+      this.connection.onreconnecting((err) => console.warn('[chat checkout] hub reconnecting', err?.message));
       this.connection.onreconnected(() => this.zone.run(() => void this.onReconnected()));
+      this.connection.onclose((err) => this.zone.run(() => this.onConnectionClosed(err)));
     }
 
     if (this.connection.state === signalR.HubConnectionState.Disconnected) {
@@ -415,6 +474,7 @@ export class PaymentEventsService {
   }
 
   private async onReconnected(): Promise<void> {
+    this.restartAttempt = 0;
     try {
       if (this.claimId && this.connection) {
         await this.connection.invoke('ResumeClaim', this.claimId);
@@ -423,6 +483,37 @@ export class PaymentEventsService {
     } catch (err) {
       console.error('[chat checkout] reconnect handling failed', err);
     }
+  }
+
+  /** Automatic reconnect gave up (or the server closed us for good): start again ourselves. */
+  private onConnectionClosed(err?: Error): void {
+    if (!this.connection || !this.isListening) return;
+    const delay = RECONNECT_DELAYS_MS[Math.min(this.restartAttempt, RECONNECT_DELAYS_MS.length - 1)];
+    this.restartAttempt += 1;
+    console.warn('[chat checkout] hub connection closed, restarting in', delay, 'ms', err?.message);
+    if (this.restartTimer) clearTimeout(this.restartTimer);
+    this.restartTimer = setTimeout(() => {
+      this.restartTimer = null;
+      void this.restartConnection();
+    }, delay);
+  }
+
+  private async restartConnection(): Promise<void> {
+    const conn = this.connection;
+    if (!conn || !this.isListening) return;
+    if (conn.state !== signalR.HubConnectionState.Disconnected) return;
+    try {
+      await conn.start();
+      await this.onReconnected();
+    } catch (err) {
+      console.error('[chat checkout] hub restart failed', err);
+      this.onConnectionClosed(err instanceof Error ? err : undefined);
+    }
+  }
+
+  /** States in which the chat still needs the hub. */
+  private get isListening(): boolean {
+    return this.state === 'waiting' || this.state === 'verifying' || this.state === 'elsewhere';
   }
 
   // ── Step 5: event -> Claim -> paymentresult -> PostProcessing -> BookingConfirmation ──
@@ -621,6 +712,10 @@ export class PaymentEventsService {
 
   private disconnect(): void {
     this.clearTimers();
+    if (this.restartTimer) {
+      clearTimeout(this.restartTimer);
+      this.restartTimer = null;
+    }
     const conn = this.connection;
     this.connection = null;
     if (conn) {
